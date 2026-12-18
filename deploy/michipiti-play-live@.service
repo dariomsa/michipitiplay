@@ -1,0 +1,21 @@
+[Unit]
+Description=Michipiti Play FFmpeg Live %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/youtube
+ExecStart=/usr/bin/php /var/www/youtube/artisan play:run-live %i
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ReadWritePaths=/var/www/youtube/storage
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

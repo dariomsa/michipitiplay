@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Administrador interno del laboratorio audiovisual de EL COMERCIO.">
+  <title>Michipiti Play · Administrador audiovisual</title>
+  <style>
+:root {
+  color-scheme: light;
+  --navy: #111c30;
+  --nav-hover: #24344f;
+  --bg: #f4f6fa;
+  --paper: #fff;
+  --ink: #15223a;
+  --muted: #52617a;
+  --line: #dfe5ef;
+  --accent: #235add;
+  --accent-soft: #ebf1ff;
+  --warm: #865000;
+  --warm-bg: #fff3d8;
+  --good: #08664a;
+  --good-bg: #e3f6ed;
+  --danger: #a1283c;
+  --danger-bg: #feeaf0;
+  font-family: "Inter", "Aptos", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button[disabled] { cursor: not-allowed; opacity: .58; }
+a { color: var(--accent); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #7199ff; outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.9rem, 3.5vw, 2.8rem); line-height: 1.1; font-weight: 720; letter-spacing: -.055em; }
+h2 { font-size: 1.14rem; letter-spacing: -.024em; }
+h3 { font-size: .98rem; }
+small { font-size: .81rem; }
+.skip { position: fixed; z-index: 20; left: .5rem; top: -8rem; padding: .75rem; background: white; }
+.skip:focus { top: .5rem; }
+.shell { display: grid; grid-template-columns: 224px minmax(0,1fr); min-height: 100dvh; }
+.sidebar { position: sticky; top: 0; height: 100dvh; background: var(--navy); color: #d4deef; display: flex; flex-direction: column; padding: 1.5rem 1rem 1.1rem; }
+.brand { display: flex; align-items: center; gap: .67rem; padding: .15rem .33rem 1.7rem; color: white; text-decoration: none; }
+.brand img { flex: 0 0 31px; width: 31px; height: 31px; object-fit: contain; }
+.brand-text strong, .brand-text small { display: block; }
+.brand-text strong { font-size: 1.08rem; letter-spacing: -.04em; white-space: nowrap; }
+.brand-text small { margin-top: .2rem; color: #a7b8d6; font-size: .73rem; }
+.sidebar nav { display: grid; gap: .35rem; }
+.sidebar nav a { color: #d4deef; display: flex; align-items: center; gap: .72rem; padding: .65rem .7rem; border-radius: 7px; font-size: .91rem; text-decoration: none; min-height: 41px; }
+.sidebar nav a:hover { background: var(--nav-hover); }
+.sidebar nav a[aria-current=page] { background: #24385d; color: #fff; font-weight: 600; box-shadow: inset 3px 0 #86a8fe; }
+.nav-icon { width: 1.25rem; text-align: center; color: #9bb8fd; font-size: 1.1rem; line-height: 1; }
+.side-foot { display: flex; gap: .6rem; padding: 1rem .35rem 0; border-top: 1px solid #34415a; margin-top: auto; line-height: 1.55; }
+.side-foot strong, .side-foot span { display: block; }
+.side-foot strong { color: white; font-size: .84rem; }
+.side-foot #storage-side { color: #a9b9d5; font-size: .76rem; }
+.side-dot { flex: 0 0 .45rem; height: .45rem; margin-top: .45rem; border-radius: 50%; background: #edc377; }
+.workspace { min-width: 0; }
+.topbar { min-height: 61px; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: .65rem clamp(1rem, 3vw, 2.3rem); gap: .75rem; color: var(--muted); font-size: .84rem; }
+.build { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.build strong { background: var(--accent-soft); color: #234893; font-size: .76rem; padding: .26rem .45rem; border-radius: 4px; }
+main { padding: clamp(1rem, 3vw, 2.15rem) clamp(1rem, 3vw, 2.3rem) 2.75rem; max-width: 1720px; margin-inline: auto; }
+.loading { color: var(--muted); }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin: .12rem 0 1.3rem; }
+.page-head p { color: var(--muted); margin-top: .55rem; line-height: 1.45; }
+.actions { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; }
+.actions > * { flex-shrink: 0; }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: .4rem; min-height: 40px; padding: .52rem .79rem; border: 1px solid #cad4e4; background: white; border-radius: 7px; color: var(--ink); font-size: .875rem; font-weight: 650; text-decoration: none; line-height: 1.25; }
+.btn:hover:not(:disabled) { border-color: #8599bd; background: #f5f8ff; }
+.btn.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+.btn.primary:hover:not(:disabled) { background: #1749bf; }
+.btn.small { min-height: 31px; padding: .33rem .56rem; font-size: .8rem; }
+.btn.danger { color: var(--danger); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.panel-body { padding: 1.05rem; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; padding: .9rem 1rem; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.05rem; }
+.stat { min-width: 0; padding: .85rem 1rem; }
+.stat span { display: block; color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.stat strong { display: block; margin: .2rem 0; font-size: 1.75rem; font-variant-numeric: tabular-nums; letter-spacing: -.055em; }
+.stat small { color: var(--muted); line-height: 1.3; }
+.filters { display: grid; grid-template-columns: minmax(200px,2fr) repeat(3, minmax(130px,1fr)); gap: .58rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
+label.control { display: grid; gap: .32rem; font-size: .84rem; font-weight: 625; min-width: 0; }
+.labelled { position: relative; }
+.labelled span { position: absolute; z-index: 1; width: 2rem; text-align: center; top: .57rem; left: 0; color: var(--muted); pointer-events: none; }
+.labelled input { padding-left: 2rem; }
+input:not([type=checkbox]), textarea, select { width: 100%; min-width: 0; min-height: 39px; padding: .47rem .6rem; border: 1px solid #cbd5e4; border-radius: 6px; background: white; font-size: .87rem; line-height: 1.35; }
+input::placeholder, textarea::placeholder { color: #64728a; opacity: 1; }
+textarea { resize: vertical; }
+select { padding-right: 1.4rem; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2352617a' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .48rem center; }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; vertical-align: middle; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
+.catalog-table { min-width: 850px; }
+thead { background: #f3f6fb; }
+th { color: #4d5d78; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+th, td { border-bottom: 1px solid #e8edf4; padding: .68rem .62rem; vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 1rem; }
+th:last-child, td:last-child { padding-right: 1rem; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f7f9fe; }
+tbody tr:has(input:checked) { background: #eef3ff; }
+.video-title { background: none; border: 0; padding: 0; text-align: left; font-weight: 670; font-size: .87rem; line-height: 1.4; color: var(--ink); }
+.video-title:hover { color: var(--accent); text-decoration: underline; }
+.video-cell { width: 43%; min-width: 250px; }
+.video-cell small { display: block; color: var(--muted); margin-top: .25rem; overflow-wrap: anywhere; font-size: .75rem; }
+.family { color: #405271; font-size: .8rem; line-height: 1.3; }
+.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; background: #edf1f7; color: #465774; padding: .19rem .43rem; border-radius: 4px; white-space: nowrap; font-size: .73rem; line-height: 1.35; font-weight: 650; }
+.pill.pending { color: var(--warm); background: var(--warm-bg); }
+.pill.demo, .pill.reviewed, .pill.valid { color: var(--good); background: var(--good-bg); }
+.pill.reviewing { color: #254caa; background: var(--accent-soft); }
+.pill.rejected, .pill.invalid { color: var(--danger); background: var(--danger-bg); }
+.footer { padding: .7rem 1rem; display: flex; justify-content: space-between; gap: .6rem; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; }
+.empty { padding: 1.9rem 1rem; text-align: center; color: var(--muted); line-height: 1.5; }
+.grid-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+.grid-three { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; }
+.stack { display: grid; gap: .8rem; }
+.compact { gap: .55rem; }
+.section-gap { margin-top: .85rem; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.banner { padding: .64rem .8rem; border-radius: 6px; background: #eaf0fd; color: #294478; font-size: .86rem; line-height: 1.45; }
+.banner.warn { background: var(--warm-bg); color: #704400; }
+.banner.error { background: var(--danger-bg); color: var(--danger); }
+[data-feedback]:empty { display: none; }
+dl.details { margin: 0; display: grid; grid-template-columns: minmax(112px, .85fr) minmax(0, 1.6fr); gap: .45rem .7rem; font-size: .84rem; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+dialog { width: min(100%, 600px); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border: 0; padding: 0; color: var(--ink); background: #fff; box-shadow: -10px 0 35px #101a3340; }
+dialog::backdrop { background: #0d172f80; }
+.drawer-head { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); padding: .95rem 1rem; display: flex; justify-content: space-between; gap: .7rem; align-items: start; }
+.drawer-head h2 { line-height: 1.3; margin-top: .22rem; }
+.drawer-body { padding: 1rem; }
+.player { aspect-ratio: 16 / 9; width: 100%; border: 0; background: var(--navy); }
+.tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tabs button[aria-pressed=true] { color: #21499f; background: var(--accent-soft); border-color: #a8bbec; }
+.batch { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.batch input { width: min(260px,100%); }
+.schedule-table { min-width: 670px; }
+.schedule-table form { display: flex; gap: .3rem; align-items: center; }
+.schedule-table input { width: auto; }
+.plan-fields { display: grid; grid-template-columns: 1.25fr .95fr .9fr auto; gap: .55rem; align-items: end; }
+.timeline-day { background: #edf2f9; padding: .55rem 1rem; color: #394e72; font-weight: 675; font-size: .86rem; }
+.timeline-day + .empty { padding: .85rem 1rem; text-align: left; }
+#notifications { position: fixed; z-index: 4; bottom: 1.1rem; right: 1.1rem; background: var(--navy); color: white; max-width: min(430px, calc(100vw - 2.2rem)); border-radius: 7px; box-shadow: 0 10px 28px #16204040; padding: .68rem .85rem; font-size: .87rem; pointer-events: none; }
+#notifications:empty { display: none; }
+@media (max-width: 1060px) {
+  .shell { grid-template-columns: 196px minmax(0,1fr); }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 740px) {
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; padding: .8rem .8rem .48rem; }
+  .brand { padding: 0 .2rem .6rem; }
+  .sidebar nav { display: flex; overflow-x: auto; gap: .2rem; }
+  .sidebar nav a { padding: .48rem .6rem; min-height: 36px; white-space: nowrap; }
+  .side-foot { display: none; }
+  .topbar { min-height: 44px; }
+  .build { font-size: 0; gap: 0; }
+  .page-head { align-items: flex-start; flex-direction: column; }
+  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .grid-two { grid-template-columns: 1fr; }
+  .plan-fields, .grid-three { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 390px) {
+  .filters, .plan-fields { grid-template-columns: 1fr; }
+  .actions .btn { font-size: .79rem; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Menú del administrador">
+      <a class="brand" href="#biblioteca" id="brand"></a>
+      <nav id="navigation" aria-label="Secciones"></nav>
+      <div class="side-foot">
+        <span class="side-dot" aria-hidden="true"></span>
+        <div><strong>Entorno de prueba</strong><span id="storage-side">Cargando catálogo…</span></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <span id="crumb"></span>
+        <span class="build">Laboratorio audiovisual <strong id="version"></strong></span>
+      </header>
+      <main id="main" tabindex="-1"><p class="loading">Cargando catálogo…</p></main>
+    </div>
+  </div>
+  <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+  <div id="notifications" role="status" aria-live="polite"></div>
+  <noscript>Activa JavaScript para usar el administrador audiovisual.</noscript>
+<script>
+globalThis.PlayBrand = Object.freeze({
+  name: 'Michipiti Play',
+  imprint: 'Laboratorio de EL COMERCIO',
+  logo: 'data:image/png;base64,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',
+  accent: '#235add',
+  version: '0.1'
+});
+
+</script>
+<script>
+globalThis.PlaySeed = "﻿grupo,Título del video,Enlace,Tiempo de publicación del video,Duración minutos,Vistas,Horas de reproducción,Estado\nEn el Sillón / entrevistas personales,Los más íntimos secretos de Paulia Tamayo los descubrimos en El Sillón.,https://www.youtube.com/watch?v=Xuy-T1x2gro,\"May 29, 2024\",32.38,73066,14770.5596,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Gerardo Morán y su hija Kerly lo cuentan todo sobre su familia y la música en En el sillón,https://www.youtube.com/watch?v=2vFZuuN7-pE,\"Feb 16, 2025\",35.73,62897,10219.3407,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,La batalla de Esteban Ávila contra la depresión,https://www.youtube.com/watch?v=KnS-XJqX10U,\"May 7, 2024\",10.33,30708,2206.7139,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Máximo Escaleras y sus hijos: confesiones y música en familia,https://www.youtube.com/watch?v=wI4ESPITRI8,\"Jun 22, 2025\",37.65,10575,2111.1824,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Luis Alfonso Chango: entre Mushuc Runa y un millonario sueño llamado Copa Sudamericana,https://www.youtube.com/watch?v=Ty42t7iovJQ,\"Jun 3, 2025\",13.93,23081,1991.919,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Tierra Canela revela los momentos más difíciles que ha vivido sobre el escenario,https://www.youtube.com/watch?v=NBw3a7tVJWE,\"Aug 15, 2024\",50.33,15855,1609.3832,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,Avenida 10 de Agosto: del orgullo quiteño al abandono moderno | Gastando Suela,https://www.youtube.com/watch?v=8k-0eFSFlp4,\"Aug 10, 2025\",12.43,15899,1329.0123,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,\"Jean-Pierre Michelet y la Fórmula 1 en Ecuador, de Senna a Sinfonía de Motores\",https://www.youtube.com/watch?v=XomQrBzK2V0,\"Jun 1, 2025\",28.4,9322,1254.0899,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,\"Guayllabamba: sabores, historias y gente buena a 30 minutos de Quito\",https://www.youtube.com/watch?v=AvrsKJJBISA,\"Jun 22, 2025\",21.65,6687,902.6951,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Luis Alfonso Chango confiesa quién es dentro y fuera del fútbol,https://www.youtube.com/watch?v=ElpglS4htYQ,\"Jan 20, 2026\",16.22,5976,684.8339,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Carmen Villalobos revela cómo es realmente su vida detrás de Top Chef,https://www.youtube.com/watch?v=bxvaxyFpJRk,\"Aug 12, 2024\",10.18,14653,561.1556,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Iván Vallejo se confiesa sobre su legendaria carrera en la montaña,https://www.youtube.com/watch?v=gKEFRNFBI5E,\"Aug 22, 2024\",26.42,8241,512.4565,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Raquel Bustamante revela cómo empezó a cantar antes de llegar a Free Cover,https://www.youtube.com/watch?v=fduyR7mGuTc,\"Apr 6, 2025\",30.5,6780,500.5803,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,\"Gastando Suela en San Juan, el balcón de Quito\",https://www.youtube.com/watch?v=QIZuNeUjgyQ,\"Feb 28, 2025\",15.28,5016,461.6185,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Álvaro Bermeo (Guardarraya) en Diálogos de Metro: ¿Se puede vivir de la música en Ecuador?,https://www.youtube.com/watch?v=Ma8sjrnOw1s,\"Apr 25, 2026\",23.63,3229,411.7158,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,\"📌 Gastando suela en La Tola: box, gallos, rebeldía y memoria viva de Quito\",https://www.youtube.com/watch?v=thR1gnAiv2s,\"Jul 30, 2025\",20.17,2768,389.7733,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,\"Katty Egas comparte su historia, música y éxito\",https://www.youtube.com/watch?v=QrknY78cRlA,\"Nov 17, 2024\",37.52,3198,357.6087,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastronomía,Montuvia: el goce del sabor manabita en Quito,https://www.youtube.com/watch?v=MtEO3s0fDrY,\"Dec 28, 2024\",18.0,3701,321.7164,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Kerly Morán y el dolor de cantar de luto más la verdad tras la acusación de infidelidad,https://www.youtube.com/watch?v=zw6MZ7d9vg0,\"Aug 18, 2026\",30.6,3330,255.3672,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,La Mariscal: del esplendor de Quito a la urgencia de recuperarla | Gastando Suela,https://www.youtube.com/watch?v=AL2BsCVZ7QQ,\"Sep 18, 2025\",11.9,3769,250.8976,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Byron Moreno confiesa sus pecados en el arbitraje,https://www.youtube.com/watch?v=7G8J0sBlcnY,\"Mar 27, 2025\",13.4,3554,218.1498,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Lucas Ortiz y la historia de Flix Pussy Cola | Diálogos sin Sombrero,https://www.youtube.com/watch?v=3Myk4hbjBFE,\"Jul 14, 2025\",27.6,1500,212.8361,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Jefferson Cepeda confiesa sus pecados en el ciclismo,https://www.youtube.com/watch?v=ZIq_ZsOcYQw,\"May 16, 2025\",9.92,3436,206.087,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Jefferson Pérez confiesa sus pecados olímpicos,https://www.youtube.com/watch?v=q-rOSExTUhk,\"Feb 27, 2025\",17.32,2437,202.1526,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,\"Polo Carrera, la leyenda del fútbol ecuatoriano que enfrentó a Brasil y es ídolo de Liga de Quito\",https://www.youtube.com/watch?v=sYn2STtClCU,\"Jun 5, 2025\",30.48,1438,190.8561,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,\"Dina Dubnitsky: baile, comida y crear contenido en Ecuador I Diálogos sin Sombrero\",https://www.youtube.com/watch?v=fYOKiJvpz7U,\"Jul 8, 2025\",38.72,1713,188.486,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Marta Fierro confiesa la realidad del ajedrez ecuatoriano,https://www.youtube.com/watch?v=12lOCNwUDGM,\"Dec 12, 2025\",9.78,4525,175.701,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Luis Fernando Saritama confiesa sus pecados futboleros,https://www.youtube.com/watch?v=9owNkmjVqao,\"Apr 24, 2025\",10.3,2339,169.0888,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,\"Antonio Valencia se confiesa sobre la Tri, el Piso 17, Liga y El Nacional  I Confesionario\",https://www.youtube.com/watch?v=cy3FhmMgG0I,\"Jun 5, 2024\",5.93,4431,160.2917,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Paola Montes de Oca: la Chilindrina de Sin querer queriendo y el capítulo que la hizo llorar,https://www.youtube.com/watch?v=1Ww6keyRMUM,\"Jul 24, 2025\",10.38,4663,143.1727,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Matías Oyola se confiesa sobre Barcelona Sporting Club y la Selección de Ecuador I Confesionario,https://www.youtube.com/watch?v=bwVIVVLZtQo,\"Jul 10, 2024\",5.73,3218,140.3939,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,LOS SECRETOS DEL METRO DE QUITO EN LA NOCHE QUE POCOS HAN VISTO,https://www.youtube.com/watch?v=_ym7M_RIvHM,\"Apr 24, 2025\",6.3,3359,132.5858,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,\"Esteban Verdesoto deja sus emociones, en El Sillón\",https://www.youtube.com/watch?v=TJJ72ftqiLY,\"Apr 16, 2024\",31.55,1337,129.8141,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,#Juanes deja su zona de confort para abrir su ‘Vida cotidiana’,https://www.youtube.com/watch?v=2ajS65C2ZBE,\"May 19, 2023\",8.33,2709,122.3617,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,La salud mental detrás del micrófono y el diván,https://www.youtube.com/watch?v=RqWLZGwWrx0,\"May 9, 2024\",22.58,962,116.3005,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,Santiago Estrella visitó el barrio Promoción Familiar en el Sur de Quito.,https://www.youtube.com/watch?v=Ov0PsTFfvbw,\"May 2, 2025\",11.48,1292,99.4122,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Carla Pérez se confiesa sobre sus tropiezos y hazañas en el Everest,https://www.youtube.com/watch?v=ir6Ht59XRkA,\"Aug 8, 2024\",10.78,1533,95.2156,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,\"IA y educación, el presente más brillante | Manuel Herrera | La PIzarra EC\",https://www.youtube.com/watch?v=1peisRuyBw8,\"Apr 27, 2026\",17.73,1807,92.7244,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastronomía,Venezuela sabe a Quito 🇻🇪🇪🇨 La gastronomía venezolana conquista la capital,https://www.youtube.com/watch?v=tb6Xw46h0F0,\"Jul 2, 2024\",8.53,1699,90.7058,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,\"Centro Histórico: memoria, tradición y conflictos - Gastando Suela\",https://www.youtube.com/watch?v=Pm8IgrrCO5w,\"Oct 26, 2024\",7.03,1388,90.0635,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,¿Qué pasa si la IA nos supera? | Singularidad | Marco Benalcázar | La Pizarra EC,https://www.youtube.com/watch?v=2h4P6SLZUpw,\"Sep 18, 2026\",14.7,1437,87.0108,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,Gastando suela en la Naciones Unidas,https://www.youtube.com/watch?v=k1eWsOsTGws,\"Nov 24, 2024\",11.03,884,86.2898,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Verónica Noboa: de actriz y modelo a DJ y activista | Diálogo sin Sombrero,https://www.youtube.com/watch?v=--A9MEh2fow,\"Jul 22, 2025\",40.43,737,76.6455,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Roberto Manrique comparte sus emociones y reflexiones,https://www.youtube.com/watch?v=Q1L9xh5Mceg,\"Sep 30, 2024\",39.68,881,76.2121,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Edgardo Bauza: un legado y una lucha que buscan perdurar,https://www.youtube.com/watch?v=HZifHrI8otk,\"Dec 3, 2025\",9.4,1278,75.4583,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Talento con propósito I Diego Alejandro Jaramillo I La Pizarra EC,https://www.youtube.com/watch?v=Jd7mVeNKbnA,\"Sep 24, 2025\",22.98,1464,74.8191,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,\"Explora la salud mental en Quito, entre voces y desafíos\",https://www.youtube.com/watch?v=9_VJy7c4gJg,\"May 6, 2024\",11.77,1158,73.6345,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Gaby Vargas confiesa sus pecados en el patinaje,https://www.youtube.com/watch?v=B1re7xLkSEc,\"Mar 13, 2025\",13.98,1813,72.7069,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Farmear aura: ser “cool” es un juego | La Pizarra EC | Alejandro Bustos,https://www.youtube.com/watch?v=RYvvvwvNzR0,\"Sep 4, 2026\",17.37,1293,69.1784,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Alex Alvear: de Promesas Temporales a Wañukta Tonic | Diálogo sin Sombrero,https://www.youtube.com/watch?v=up6UaEb3XN8,\"Jul 29, 2025\",40.03,429,67.0004,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,Venezolanos encuentran el amor en Quito,https://www.youtube.com/watch?v=Nv5fDtuY02E,\"Jul 25, 2024\",9.78,1366,66.7772,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,El Metro de Quito marcó un cambio en la movilidad de los usuarios,https://www.youtube.com/watch?v=RDBBWxYij4g,\"Apr 14, 2024\",5.48,1656,63.6984,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,\"Therians, las claves para entenderlos desde la psicología emocional |La PizarraEC|Jose Luis Vacacela\",https://www.youtube.com/watch?v=AF0J9KskcZE,\"Feb 27, 2026\",19.3,791,62.7232,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Mafer Suasnavas: Revelaciones íntimas y lecciones que inspiran desde el corazón,https://www.youtube.com/watch?v=3oOyrwQJlgI,\"Oct 23, 2024\",45.3,511,61.4881,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Hermanas Sarmiento: Una charla íntima llena de sonrisas y confesiones,https://www.youtube.com/watch?v=26RP5G66J8c,\"Jul 17, 2024\",49.82,560,60.5766,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Los Bustabrothers: Los TikTokers Ecuatorianos que Conquistan Corazones a Nivel Internacional,https://www.youtube.com/watch?v=dfVHJJ1VzTA,\"Sep 12, 2024\",53.87,674,58.1318,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,Venezolanos en Quito afrontan desafíos y oportunidades laborales,https://www.youtube.com/watch?v=pcrcAv9Eqnw,\"Jul 12, 2024\",3.98,1743,52.1492,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Carlos y Marcos nos hablan con ‘la misma sangre’ de siempre,https://www.youtube.com/watch?v=r_rTFcFVwzY,\"May 15, 2024\",56.55,444,51.3657,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,La ciencia es una aliada en la defensa #antiminera en Íntag,https://www.youtube.com/watch?v=C8Ud-H2vd0o,\"Apr 26, 2023\",11.82,1194,48.7119,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Juana Guarderas y el arte del humor para conectarse con los demás | Diálogos sin Sombrero,https://www.youtube.com/watch?v=rCN09a3RBTw,\"Aug 12, 2025\",38.32,302,45.2569,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Santiago Garzozi: el actor ecuatoriano que brilla en Europa y cumple su sueño,https://www.youtube.com/watch?v=EToC2A8OKM0,\"Feb 2, 2025\",22.08,421,44.3076,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastronomía,\"CATS, un clásico del buen comer en Quito\",https://www.youtube.com/watch?v=D8DLxAuKf-Q,\"Nov 9, 2024\",8.03,805,42.7226,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,\"Mateo Restrepo: motocross, free riding y cómo vivir del riesgo en Ecuador I Diálogos sin Sombrero\",https://www.youtube.com/watch?v=E-Fe_EpyPrQ,\"Jun 20, 2025\",27.5,406,42.709,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Freddy Paredes se sincera En el Sillón,https://www.youtube.com/watch?v=xYN28KVv_Qs,\"Dec 22, 2024\",40.55,449,40.4767,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Sara Palacios confiesa sus pecados en la natación extrema,https://www.youtube.com/watch?v=0cxO-0o_csQ,\"Apr 16, 2025\",11.4,818,39.9676,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastronomía,El sabor y la bohemia se juntan en un lugar llamado La Carnicería.,https://www.youtube.com/watch?v=-vA2k8GUaAE,\"Nov 23, 2024\",10.22,627,39.6483,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Desde los 45 el cuerpo cambia… ¿es la edad o tus hormonas las que están hablando?,https://www.youtube.com/watch?v=bCnAbh5HLxk,\"Dec 17, 2025\",42.8,414,39.0794,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,Dos empresas textiles apuestan por la energía solar en Imbabura,https://www.youtube.com/watch?v=P-9TgaU-5hw,\"Nov 16, 2024\",4.72,908,38.8625,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,Los colores de la vida,https://www.youtube.com/watch?v=mjK6qMe6us4,\"Jun 30, 2023\",4.63,1713,37.4301,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastronomía,\"Trattoria Sole e Luna, tradición italiana en  manos ecuatorianas\",https://www.youtube.com/watch?v=S2Ctg9oM0yY,\"Feb 15, 2025\",13.75,645,35.171,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,\"Gregorio Pernía, ‘el Titi’, revela su viaje en el mundo de la actuación\",https://www.youtube.com/watch?v=f0dvORD3Zy0,\"Oct 13, 2024\",21.9,558,34.2217,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,David Bisbal habla en exclusiva con EL COMERCIO,https://www.youtube.com/watch?v=NauSwI0lZMw,\"May 9, 2024\",11.12,744,34.1668,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Beto Valencia: del collage digital a la portada del New York Times | Diálogos sin Sombrero,https://www.youtube.com/watch?v=seS1a6nFUWk,\"Aug 5, 2025\",40.47,228,33.7993,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,El Jose habla de lo que le cuesta relacionarse,https://www.youtube.com/watch?v=-EHeGQzf1ps,\"Sep 30, 2026\",51.23,734,32.2925,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Divorcio después de tener hijos: la realidad que nadie cuenta,https://www.youtube.com/watch?v=srZHjrUf218,\"Feb 23, 2026\",47.15,329,31.8606,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,\"Gustavo 'Potro' Figueroa se confiesa sobre Aucas, sus anécdotas futboleras y secretos íntimos\",https://www.youtube.com/watch?v=E6PBQv0TcsU,\"Jun 28, 2024\",9.28,427,30.6694,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Teff Palacios revela cómo enfrenta las críticas y comentarios en redes sociales,https://www.youtube.com/watch?v=xz71ZhxtDsA,\"Feb 6, 2026\",20.53,563,29.0512,\"Candidato: revisar vigencia, derechos y archivo original\"\nDeportes / perfiles,Un ecuatoriano rumbo a la UFC: la lucha de Adrián Luna,https://www.youtube.com/watch?v=WjkdwHeSIeU,\"Aug 22, 2025\",8.9,1182,28.549,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,La educación online | Jorge Baeza | La Pizarra EC | El Comercio Ecuador,https://www.youtube.com/watch?v=Y2T9B3TFr60,\"Oct 14, 2025\",26.2,528,28.4716,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,El pescador de porcelana,https://www.youtube.com/watch?v=lfOkpwiG3OY,\"Jul 8, 2023\",4.52,1033,28.4342,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Kevin Johansen y Liniers hacen de su vida un viaje artístico,https://www.youtube.com/watch?v=14OgB6eoVAY,\"Jun 20, 2024\",22.2,443,27.5871,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,¿Y cómo es ella? Así es Dayanara Peralta,https://www.youtube.com/watch?v=w7SPTtTCxfk,\"Mar 24, 2026\",28.95,419,27.4554,\"Candidato: revisar vigencia, derechos y archivo original\"\nGastando Suela / ciudad,\"Los Cosmos, donde se encontraban los primeros gamers - Gastando Suela\",https://www.youtube.com/watch?v=phdYxiNuBgc,\"Dec 15, 2024\",6.8,428,24.5039,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Amar y soltar: el duelo por mamá e hijos desde la tanatología,https://www.youtube.com/watch?v=mQ_ydWhKAgI,\"Apr 27, 2026\",68.28,226,24.1682,\"Candidato: revisar vigencia, derechos y archivo original\"\nDiálogos sin Sombrero / cultura,Ivette Montalvo y los viajes que te transforman — del miedo a la libertad | Diálogos sin Sombrero,https://www.youtube.com/watch?v=5iN62Ws9GZw,\"Jun 29, 2025\",25.05,337,24.1642,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,En el Sillón Exprés con Fernanda de Pandora: secretos del +INESPERADO TOUR en Ecuador,https://www.youtube.com/watch?v=IB_qMBiyWak,\"Jun 5, 2025\",12.28,422,24.1382,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,Innovar es la clave para emprender | Andrés Zurita (AEI) | La Pizarra EC,https://www.youtube.com/watch?v=9SJx4urzeHs,\"Apr 30, 2025\",24.35,224,23.5662,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Jorge Palacios: de la música a la comedia y el miedo que tuvo que vencer,https://www.youtube.com/watch?v=AzconokDAqY,\"Dec 13, 2025\",9.47,664,23.4505,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,Andrés Sacoto pasa por #LaPeinilla,https://www.youtube.com/watch?v=ioHBkOllC_U,\"Apr 11, 2023\",43.83,306,23.4191,\"Candidato: revisar vigencia, derechos y archivo original\"\nEn el Sillón / entrevistas personales,Valeria Mena revela su miedo a morir tras una cirugía a corazón abierto,https://www.youtube.com/watch?v=ihEysvBSIdU,\"Sep 28, 2026\",20.48,399,22.4415,\"Candidato: revisar vigencia, derechos y archivo original\"\nSociedad / territorio,\"#ENVIVO | Hablamos con Alex Lucitante y Alexandra Narváez, ganadores el premio Goldman\",https://www.youtube.com/watch?v=4IOncnrzdUM,\"May 26, 2022\",24.72,366,22.2922,\"Candidato: revisar vigencia, derechos y archivo original\"\nConocimiento / bienestar,¡No existen las fake news! | Carolina Bazante | La Pizarra EC,https://www.youtube.com/watch?v=RV5NuvRBsKA,\"Mar 18, 2025\",21.83,316,22.1697,\"Candidato: revisar vigencia, derechos y archivo original\"\nArte / entretenimiento,\"Enchufe TV, cachos y el mismísimo diablo con Líder Medranda\",https://www.youtube.com/watch?v=HHbuuFCdZHQ,\"Oct 14, 2026\",55.63,327,22.0297,\"Candidato: revisar vigencia, derechos y archivo original\"\n";
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+
+  const storageKey = 'ec-play:editorial:1';
+  const timezone = 'America/Guayaquil';
+  const seedName = 'EC_PLAY_preseleccion_93_videos.csv';
+  const seedPeriod = '2 mar 2022 – 9 dic 2026';
+  const idPattern = /^[A-Za-z0-9_-]{11}$/;
+  const modes = { web: 'Web', live: 'Live' };
+  const editorial = { pending: 'Pendiente', reviewing: 'En revisión', reviewed: 'Revisado', rejected: 'Descartado' };
+  const decisions = { pending: 'Pendiente', demo: 'Aprobado DEMO', rejected: 'No aprobado' };
+  const fields = {
+    group: ['grupo', 'familia', 'clasificacion'],
+    title: ['titulo del video', 'titulo', 'titulo original', 'title'],
+    url: ['enlace', 'url', 'link', 'url original'],
+    date: ['tiempo de publicacion del video', 'fecha de publicacion', 'fecha'],
+    minutes: ['duracion minutos', 'duracion en minutos', 'minutos'],
+    views: ['vistas', 'vistas historicas'],
+    watch: ['horas de reproduccion'],
+    status: ['estado', 'estado original']
+  };
+
+  const normalizeText = (value) => String(value ?? '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+
+  function videoId(value) {
+    let url;
+    const input = String(value ?? '').trim();
+    try {
+      url = new URL(/^(?:https?:\/\/)/i.test(input) ? input : 'https://' + input);
+    } catch {
+      return null;
+    }
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) return null;
+    const path = url.pathname.split('/').filter(Boolean);
+    let id;
+    if (url.hostname === 'youtu.be' && path.length === 1) {
+      id = path[0];
+    } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+      if (url.pathname === '/watch' && url.searchParams.getAll('v').length === 1) id = url.searchParams.get('v');
+      if (path.length === 2 && ['shorts', 'embed', 'live'].includes(path[0])) id = path[1];
+    } else if (['youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(url.hostname) &&
+        path.length === 2 && path[0] === 'embed') {
+      id = path[1];
+    }
+    return idPattern.test(id ?? '') ? id : null;
+  }
+
+  const watchUrl = (id) => 'https://www.youtube.com/watch?v=' + id;
+  const embedUrl = (id) => 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=0&playsinline=1';
+
+  function delimiterFor(text) {
+    const counts = { ',': 0, ';': 0, '\t': 0 };
+    let quoted = false;
+    for (const character of text) {
+      if (character === '"') quoted = !quoted;
+      if (!quoted && (character === '\r' || character === '\n')) break;
+      if (!quoted && Object.hasOwn(counts, character)) counts[character]++;
+    }
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  }
+
+  function parseCsv(text) {
+    const input = text.replace(/^\uFEFF/, '');
+    const delimiter = delimiterFor(input);
+    const rows = [];
+    let row = [], value = '', line = 1, rowLine = 1;
+    let quoted = false, closed = false, error = '';
+    function finishCell() {
+      row.push(value);
+      value = '';
+      closed = false;
+    }
+    function finishRow() {
+      finishCell();
+      if (error || row.some((cell) => cell.trim()) || row.length > 1) {
+        rows.push({ cells: row, line: rowLine, error });
+      }
+      row = [];
+      error = '';
+    }
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (quoted) {
+        if (ch === '"' && input[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else if (ch === '"') {
+          quoted = false;
+          closed = true;
+        } else {
+          value += ch;
+          if (ch === '\n' || (ch === '\r' && input[i + 1] !== '\n')) line++;
+        }
+      } else if (ch === delimiter) {
+        finishCell();
+      } else if (ch === '\r' || ch === '\n') {
+        finishRow();
+        if (ch === '\r' && input[i + 1] === '\n') i++;
+        line++;
+        rowLine = line;
+      } else if (ch === '"' && value === '' && !closed) {
+        quoted = true;
+      } else {
+        if (closed || ch === '"') error ||= 'Comillas CSV mal formadas.';
+        value += ch;
+      }
+    }
+    if (quoted) error ||= 'Campo entre comillas sin cerrar.';
+    if (value || row.length || closed || error) finishRow();
+    if (!rows.length) throw new Error('El archivo está vacío.');
+    const header = rows.shift();
+    const headers = header.cells;
+    if (header.error || headers.some((name) => !name.trim()) || new Set(headers.map(normalizeText)).size !== headers.length) {
+      throw new Error('Revisa los encabezados. Deben tener nombres distintos y columnas completas.');
+    }
+    return {
+      headers,
+      rows,
+      mapping: Object.fromEntries(Object.entries(fields).map(([key, aliases]) =>
+        [key, headers.findIndex((column) => aliases.includes(normalizeText(column)))]))
+    };
+  }
+
+  function minutesToSeconds(value) {
+    const normalized = String(value ?? '').trim().replace(',', '.');
+    if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+    const seconds = Math.round(Number(normalized) * 60);
+    return seconds > 0 && seconds <= 86400 ? seconds : null;
+  }
+
+  function newRecord(id, original, source) {
+    return {
+      id, original, source,
+      edit: { title: '', family: original.group || '', synopsis: '', tags: '', notes: '', duration: null,
+        freshness: 'Pendiente', quality: 'Pendiente', rights: 'Pendiente', commercial: 'Pendiente',
+        restrictions: '', asset: '', status: 'pending' },
+      review: {
+        web: { state: 'pending', reviewer: '', reason: '', at: '' },
+        live: { state: 'pending', reviewer: '', reason: '', at: '' }
+      }
+    };
+  }
+
+  function csvReport(parsed, mapping, existing, { file, base = false, at = new Date().toISOString() }) {
+    if (!Number.isInteger(mapping.url) || mapping.url < 0 || mapping.url >= parsed.headers.length) {
+      throw new Error('Asigna la columna de enlaces de YouTube.');
+    }
+    const seen = new Set(existing.map((record) => record.id));
+    return parsed.rows.map(({ cells, line, error }) => {
+      const original = Object.fromEntries(Object.keys(fields).map((key) => [key, cells[mapping[key]] ?? '']));
+      const id = videoId(original.url);
+      const result = { line, input: original.url || cells.slice(0, 3).join(' · '), id };
+      if (error || cells.length !== parsed.headers.length || !id) {
+        return { ...result, type: 'invalid', detail: error || (cells.length !== parsed.headers.length
+          ? 'El número de columnas difiere del encabezado.' : 'Enlace de video no válido.') };
+      }
+      if (seen.has(id)) return { ...result, type: 'duplicate', detail: 'Este ID ya está en la biblioteca o en el archivo.' };
+      seen.add(id);
+      const raw = parsed.headers.map((name, index) => [name, cells[index]]);
+      return { ...result, type: 'valid', detail: original.title || 'Título original pendiente.',
+        record: newRecord(id, original, { kind: 'csv', file, line, at, period: base ? seedPeriod : '', raw }) };
+    });
+  }
+
+  function linkReport(input, existing, at = new Date().toISOString()) {
+    const seen = new Set(existing.map((record) => record.id));
+    return input.trim().split(/[\s,;]+/).filter(Boolean).map((url, index) => {
+      const id = videoId(url);
+      const result = { line: index + 1, input: url, id };
+      if (!id) return { ...result, type: 'invalid', detail: 'Usa un enlace individual de YouTube.' };
+      if (seen.has(id)) return { ...result, type: 'duplicate', detail: 'Este ID ya está en la biblioteca o en el lote.' };
+      seen.add(id);
+      const original = Object.fromEntries(Object.keys(fields).map((key) => [key, key === 'url' ? url : '']));
+      return { ...result, type: 'valid', detail: 'Metadatos oficiales pendientes.',
+        record: newRecord(id, original, { kind: 'link', file: '', line: null, at, period: '', raw: [] }) };
+    });
+  }
+
+  function summary(report) {
+    return report.reduce((out, row) => {
+      out[row.type]++;
+      if (row.type === 'valid' && (!row.record.original.title || !minutesToSeconds(row.record.original.minutes))) out.pending++;
+      return out;
+    }, { valid: 0, duplicate: 0, invalid: 0, pending: 0 });
+  }
+
+  function initialState(seed) {
+    const parsed = parseCsv(seed);
+    const report = csvReport(parsed, parsed.mapping, [], { file: seedName, base: true });
+    const counts = summary(report);
+    return { schema: 1, records: report.filter((r) => r.record).map((r) => r.record),
+      slots: [], promos: [], gap: 120, log: [{ at: new Date().toISOString(), action: 'Importación del catálogo de partida',
+        detail: counts.valid + ' incorporados · ' + counts.duplicate + ' duplicados · ' + counts.invalid + ' inválidos' }] };
+  }
+
+  function duration(record) {
+    return record.edit.duration || minutesToSeconds(record.original.minutes);
+  }
+
+  const title = (record) => record.edit.title || record.original.title || 'Título por verificar';
+  const eligible = (record, mode) => record.edit.status !== 'rejected' &&
+    record.review[mode]?.state === 'demo' && Boolean(duration(record));
+
+  const isWallTime = (value) => /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(value) &&
+    Number.isFinite(Date.parse(value + 'Z')) && new Date(value + 'Z').toISOString().slice(0, 19) === value;
+  const addSeconds = (value, seconds) => new Date(Date.parse(value + 'Z') + seconds * 1000).toISOString().slice(0, 19);
+  const difference = (later, earlier) => (Date.parse(later + 'Z') - Date.parse(earlier + 'Z')) / 1000;
+  const slotEnd = (slot) => addSeconds(slot.start, slot.seconds);
+  const overlaps = (a, b) => a.start < slotEnd(b) && b.start < slotEnd(a);
+
+  function dayInQuito(now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(now);
+    return ['year', 'month', 'day'].map((key) => parts.find(({ type }) => type === key).value).join('-');
+  }
+
+  function validateSlot(slot, slots, minimum) {
+    if (!isWallTime(slot.start)) return 'Indica una fecha y hora válidas.';
+    const peers = slots.filter((peer) => (!slot.key || peer.key !== slot.key) && peer.mode === slot.mode);
+    const conflict = peers.find((peer) => overlaps(peer, slot));
+    if (conflict) return 'Se cruza con el espacio de las ' + conflict.start.slice(11) + '.';
+    if (peers.some((peer) => peer.id === slot.id && Math.abs(difference(peer.start, slot.start)) < minimum * 60)) {
+      return 'Este video aún está dentro del intervalo mínimo de repetición.';
+    }
+    return '';
+  }
+
+  function gaps(slots, start, end) {
+    let cursor = start;
+    const holes = [];
+    for (const slot of [...slots].sort((a, b) => a.start.localeCompare(b.start))) {
+      if (slotEnd(slot) <= start || slot.start >= end) continue;
+      if (slot.start > cursor) holes.push({ start: cursor, end: slot.start });
+      if (slotEnd(slot) > cursor) cursor = slotEnd(slot);
+    }
+    if (cursor < end) holes.push({ start: cursor, end });
+    return holes;
+  }
+
+  function propose({ start, seconds, mode, family, minimum, records, slots, usable = slots }) {
+    const end = addSeconds(start, seconds);
+    const pool = records.filter((record) => eligible(record, mode) && (!family || record.edit.family === family))
+      .sort((a, b) => duration(b) - duration(a));
+    const additions = [];
+    const open = gaps(slots.filter((slot) => slot.mode === mode), start, end);
+    for (const span of open) {
+      let cursor = span.start;
+      while (cursor < span.end && additions.length < 100) {
+        const available = difference(span.end, cursor);
+        const pick = pool.find((record) => duration(record) <= available && !validateSlot(
+          { id: record.id, mode, start: cursor, seconds: duration(record) }, [...slots, ...additions], minimum));
+        if (!pick) break;
+        const slot = { id: pick.id, mode, start: cursor, seconds: duration(pick), estimated: !pick.edit.duration };
+        additions.push(slot);
+        cursor = slotEnd(slot);
+      }
+    }
+    return { additions, uncovered: gaps([...usable, ...additions].filter((slot) => slot.mode === mode), start, end)
+      .reduce((total, span) => total + difference(span.end, span.start), 0) };
+  }
+
+  const formula = /^[\s\u0000-\u001f]*[=+\-@＝＋－＠]|^[\t\r\n]/;
+  function toCsv(rows) {
+    return '\uFEFF' + rows.map((row) => row.map((value) => {
+      const cell = String(value ?? '');
+      return '"' + (formula.test(cell) ? "'" + cell : cell).replaceAll('"', '""') + '"';
+    }).join(',')).join('\r\n') + '\r\n';
+  }
+
+  function catalogRows(records) {
+    const originalHeaders = ['grupo', 'Título del video', 'Enlace', 'Tiempo de publicación del video', 'Duración minutos',
+      'Vistas', 'Horas de reproducción', 'Estado'];
+    const headings = [...originalHeaders, 'ID', 'Enlace canónico', 'Título editorial', 'Familia editorial', 'Duración confirmada (s)',
+      'Sinopsis', 'Etiquetas', 'Vigencia', 'Calidad', 'Segmentos comerciales', 'Derechos', 'Restricciones',
+      'Referencia de archivo autorizado', 'Notas', 'Revisión editorial', 'Web', 'Revisor Web', 'Fecha Web', 'Motivo Web',
+      'Live', 'Revisor Live', 'Fecha Live', 'Motivo Live', 'Origen', 'Archivo fuente', 'Fila fuente',
+      'Período de métricas', 'Fecha de ingesta'];
+    return [headings, ...records.map(({ original, id, edit, review, source }) => [
+      ...Object.keys(fields).map((key) => original[key]), id, watchUrl(id), edit.title, edit.family, edit.duration, edit.synopsis,
+      edit.tags, edit.freshness, edit.quality, edit.commercial, edit.rights, edit.restrictions, edit.asset, edit.notes,
+      editorial[edit.status], ...Object.keys(modes).flatMap((mode) => {
+        const check = review[mode];
+        return [decisions[check.state], check.reviewer, check.at, check.reason];
+      }), source.kind === 'csv' ? 'CSV' : 'Enlace', source.file, source.line, source.period, source.at
+    ])];
+  }
+
+  const isString = (value) => typeof value === 'string';
+  function isRecord(record) {
+    return record && idPattern.test(record.id ?? '') && record.original && record.id === videoId(record.original.url) &&
+      Object.keys(fields).every((key) => isString(record.original[key])) && record.edit &&
+      ['title', 'family', 'synopsis', 'tags', 'notes', 'freshness', 'quality', 'rights', 'commercial', 'restrictions', 'asset']
+        .every((key) => isString(record.edit[key])) && Object.hasOwn(editorial, record.edit.status) &&
+      (record.edit.duration === null || (Number.isInteger(record.edit.duration) && record.edit.duration > 0 && record.edit.duration <= 86400)) &&
+      Object.keys(modes).every((mode) => {
+        const value = record.review?.[mode];
+        return value && Object.hasOwn(decisions, value.state) && ['reviewer', 'reason', 'at'].every((key) => isString(value[key])) &&
+          (!value.at || Number.isFinite(Date.parse(value.at))) &&
+          (value.state === 'pending' || Boolean(value.reviewer.trim() && value.reason.trim() && value.at));
+      }) && record.source && ['csv', 'link'].includes(record.source.kind) &&
+      ['file', 'period', 'at'].every((key) => isString(record.source[key])) &&
+      (record.source.line === null || Number.isInteger(record.source.line)) && Array.isArray(record.source.raw) &&
+      record.source.raw.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isString));
+  }
+
+  function validState(state) {
+    if (!(state?.schema === 1 && Array.isArray(state.records) && Array.isArray(state.slots) && Array.isArray(state.log) &&
+      Array.isArray(state.promos) && Number.isInteger(state.gap) && state.gap >= 0 && state.gap <= 10080)) return false;
+    if (!state.records.every(isRecord)) return false;
+    const ids = new Set(state.records.map((record) => record.id));
+    if (ids.size !== state.records.length) return false;
+    const keys = new Set();
+    for (const slot of state.slots) {
+      if (!slot || !ids.has(slot.id) || !Object.hasOwn(modes, slot.mode) || !isWallTime(slot.start) ||
+        !Number.isInteger(slot.seconds) || slot.seconds <= 0 || slot.seconds > 86400 || typeof slot.estimated !== 'boolean' ||
+        !isString(slot.key) || !slot.key || keys.has(slot.key)) return false;
+      keys.add(slot.key);
+    }
+    return state.promos.every((p) => p && ['key', 'title', 'url'].every((key) => isString(p[key])) &&
+      p.key && p.title && safeHttps(p.url)) &&
+      state.log.every((l) => l && ['at', 'action', 'detail'].every((key) => isString(l[key])));
+  }
+
+  function safeHttps(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+    } catch { return ''; }
+  }
+
+  const core = { storageKey, timezone, seedName, seedPeriod, modes, editorial, decisions, fields, normalizeText, videoId,
+    watchUrl, embedUrl, parseCsv, csvReport, linkReport, summary, initialState, minutesToSeconds, duration, title, eligible,
+    isWallTime, dayInQuito, addSeconds, difference, slotEnd, overlaps, validateSlot, gaps, propose, toCsv, catalogRows,
+    validState, safeHttps };
+  if (typeof module !== 'undefined' && module.exports) module.exports = core;
+  else root.PlayCore = core;
+})(globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const C = globalThis.PlayCore;
+  const brand = globalThis.PlayBrand;
+  const pages = {
+    inicio: ['Inicio', '⌂'], biblioteca: ['Biblioteca', '▤'], ingesta: ['Ingesta', '+'],
+    revision: ['Revisión', '✓'], parrilla: ['Parrilla', '▦'], control: ['Control', '◎']
+  };
+  const fieldNames = { group: 'Familia original', title: 'Título original', url: 'Enlace', date: 'Fecha de publicación',
+    minutes: 'Duración en minutos', views: 'Vistas históricas', watch: 'Horas de reproducción', status: 'Estado original' };
+  const formatInt = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 0 });
+  const formatDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeStyle: 'short', timeZone: C.timezone });
+  const main = document.getElementById('main');
+  const drawer = document.getElementById('drawer');
+  const notifications = document.getElementById('notifications');
+  const maxFile = 5 * 1024 * 1024;
+  let page = 'biblioteca';
+  let originalStorage = null;
+  let local = false;
+  let storageWarning = '';
+  let toastTimer;
+  let state = C.initialState(globalThis.PlaySeed);
+  let selected = new Set();
+  let catalog = { q: '', family: '', editorial: '', modality: '', sort: 'source', index: 0 };
+  const reviewFilter = { editorial: '', mode: 'web', decision: 'pending' };
+  let ingest = { mode: 'link', input: '', file: '', parsed: null, mapping: null, checked: false, committed: '' };
+  let plan = { mode: 'web', date: C.dayInQuito(), range: 1, proposal: null };
+  let recordId = '';
+  let drawerTab = 'ficha';
+  let previousFocus;
+
+  function readStorage() {
+    try {
+      originalStorage = localStorage.getItem(C.storageKey);
+      if (originalStorage !== null) {
+        const stored = JSON.parse(originalStorage);
+        if (!C.validState(stored)) throw new Error('Estado incompatible.');
+        state = stored;
+      } else {
+        originalStorage = JSON.stringify(state);
+        localStorage.setItem(C.storageKey, originalStorage);
+      }
+      local = true;
+    } catch {
+      storageWarning = 'El navegador no pudo abrir o guardar sus datos. Esta sesión usa el catálogo de partida. Exporta un respaldo antes de cerrar.';
+    }
+  }
+
+  function commit(action, detail, mutate) {
+    const next = structuredClone(state);
+    mutate(next);
+    next.log.push({ at: new Date().toISOString(), action, detail });
+    if (local) {
+      try {
+        if (localStorage.getItem(C.storageKey) !== originalStorage) {
+          notify('Otra pestaña modificó el catálogo. Recarga para abrir su versión antes de guardar.');
+          return false;
+        }
+        const value = JSON.stringify(next);
+        localStorage.setItem(C.storageKey, value);
+        originalStorage = value;
+      } catch {
+        local = false;
+        storageWarning = 'El navegador dejó de guardar. Los cambios de esta sesión se pueden descargar en un respaldo JSON.';
+      }
+    }
+    state = next;
+    updateChrome();
+    return true;
+  }
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const e = escapeHtml;
+  const options = (entries, value) => entries.map(([key, label]) =>
+    '<option value="' + e(key) + '"' + (key === String(value) ? ' selected' : '') + '>' + e(label) + '</option>').join('');
+  const entries = (values) => Object.entries(values);
+  const selectedAttr = (value) => value ? ' checked' : '';
+  const families = () => [...new Set(state.records.map((r) => r.edit.family).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const familyOptions = (v, first = 'Todas las familias') => options([['', first], ...families().map((x) => [x, x])], v);
+  const idRecord = (id) => state.records.find((item) => item.id === id);
+  const button = (label, action, css = '', extra = '') =>
+    '<button type="button" class="btn ' + css + '" data-action="' + action + '" ' + extra + '>' + e(label) + '</button>';
+  const pill = (label, type = '') => '<span class="pill ' + type + '">' + e(label) + '</span>';
+  const editorialPill = (key) => pill(C.editorial[key], key);
+  const reviewPill = (key) => pill(C.decisions[key], key);
+  const field = (label, control) => '<label class="control"><span>' + e(label) + '</span>' + control + '</label>';
+  const input = (name, value, attrs = '') => '<input name="' + name + '" value="' + e(value) + '" ' + attrs + '>';
+  const textArea = (name, value) => '<textarea name="' + name + '" rows="2" maxlength="4000">' + e(value) + '</textarea>';
+  const select = (name, opts, attrs = '') => '<select name="' + name + '" ' + attrs + '>' + opts + '</select>';
+  const detailList = (pairs) => '<dl class="details">' + pairs.map(([key, value]) =>
+    '<dt>' + e(key) + '</dt><dd>' + e(value || 'Pendiente') + '</dd>').join('') + '</dl>';
+  const heading = (title, description, actions = '') => '<div class="page-head"><div><h1>' + e(title) + '</h1><p>' +
+    e(description) + '</p></div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>';
+  const addLink = () => '<a class="btn primary" href="#ingesta">＋ Agregar videos</a>';
+  const empty = (text) => '<div class="empty">' + e(text) + '</div>';
+  const stat = (label, value, sub) => '<div class="panel stat"><span>' + e(label) + '</span><strong>' +
+    e(value) + '</strong><small>' + e(sub) + '</small></div>';
+  const renderBanner = (text, variant = '') => '<p class="banner ' + variant + '">' + e(text) + '</p>';
+  const feedback = () => '<p class="banner error" data-feedback role="alert"></p>';
+  const guayaquilDate = (value) => new Intl.DateTimeFormat('es-EC', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(value + 'T12:00:00Z'));
+
+  function durationLabel(seconds, compact = false) {
+    if (seconds === null || seconds === undefined) return 'Pendiente';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor(seconds % 3600 / 60);
+    const s = seconds % 60;
+    if (!compact) return (h ? h + ' h ' : '') + m + ' min' + (!h && s ? ' ' + s + ' s' : '');
+    return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0');
+  }
+
+  const totalTime = (records) => Math.round(records.reduce((sum, record) => sum + (C.duration(record) || 0), 0) / 60) * 60;
+  const durationOf = (r) => C.duration(r) ? (r.edit.duration ? '' : '≈ ') + durationLabel(C.duration(r), true) : 'Pendiente';
+  const countReview = (mode, test) => state.records.filter((r) => r.review[mode].state === test).length;
+
+  function notify(message) {
+    notifications.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { notifications.textContent = ''; }, 5500);
+  }
+
+  function showError(form, message) {
+    const box = form.querySelector('[data-feedback]');
+    if (box) box.textContent = message;
+    else notify(message);
+  }
+
+  function updateChrome() {
+    document.getElementById('navigation').innerHTML = entries(pages).map(([key, [label, icon]]) =>
+      '<a href="#' + key + '"' + (key === page ? ' aria-current="page"' : '') + '><span class="nav-icon" aria-hidden="true">' +
+      icon + '</span>' + label + '</a>').join('');
+    document.getElementById('crumb').textContent = 'Administrador audiovisual / ' + pages[page][0];
+    document.getElementById('storage-side').textContent = local ? 'Guardado en este navegador' : 'Cambios de esta sesión';
+  }
+
+  function download(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function showHome() {
+    const records = state.records;
+    const now = new Date().toISOString();
+    const wallNow = new Date(Date.parse(now) - 5 * 3600000).toISOString().slice(0, 19);
+    const next = [...state.slots].sort((a, b) => a.start.localeCompare(b.start))
+      .find((slot) => slot.start >= wallNow && !slotIssue(slot));
+    const pending = records.filter((r) => ['pending', 'reviewing'].includes(r.edit.status)).length;
+    return heading('Inicio', 'Estado del archivo y de la programación de prueba.', addLink()) +
+      '<div class="stats">' + stat('Videos en biblioteca', records.length, families().length + ' familias editoriales') +
+      stat('Duración del catálogo', '≈ ' + durationLabel(totalTime(records)), 'Suma de duraciones cargadas') +
+      stat('En revisión o pendientes', pending, 'Revisión editorial') +
+      stat('Aprobaciones DEMO', countReview('web', 'demo') + ' web / ' + countReview('live', 'demo') + ' Live', 'Solo para programar pruebas') +
+      '</div><div class="grid-two">' +
+      '<section class="panel panel-body stack"><h2>Próxima franja DEMO</h2>' + (next ?
+        '<p>' + e(C.title(idRecord(next.id))) + '</p><p class="hint">' + e(next.start.replace('T', ' ') + ' · ' + C.modes[next.mode]) + '</p>' :
+        '<p class="muted">Aún no hay una franja futura programable.</p>') + '<a href="#parrilla">Abrir parrilla</a></section>' +
+      '<section class="panel panel-body stack"><h2>Conexiones</h2>' + detailList([
+        ['YouTube Data API', 'Sin conexión'], ['Almacenamiento', local ? 'Este navegador' : 'Sesión'],
+        ['Emisión', 'Deshabilitada'], ['Autorizaciones reales registradas', '0']
+      ]) + '<a href="#control">Abrir control</a></section></div>';
+  }
+
+  function filteredCatalog() {
+    const needle = C.normalizeText(catalog.q);
+    const [mode, decision] = catalog.modality.split(':');
+    const rows = state.records.filter((r) => {
+      const hasText = !needle || C.normalizeText([r.id, r.original.title, r.original.url, r.edit.title, r.edit.family,
+        r.edit.tags, r.edit.synopsis].join(' ')).includes(needle);
+      return hasText && (!catalog.family || r.edit.family === catalog.family) &&
+        (!catalog.editorial || r.edit.status === catalog.editorial) &&
+        (!mode || r.review[mode].state === decision);
+    });
+    const orders = {
+      title: (a, b) => C.title(a).localeCompare(C.title(b), 'es'),
+      views: (a, b) => (Number(b.original.views) || 0) - (Number(a.original.views) || 0),
+      duration: (a, b) => (C.duration(b) || 0) - (C.duration(a) || 0),
+      date: (a, b) => (Date.parse(b.original.date) || 0) - (Date.parse(a.original.date) || 0)
+    };
+    return orders[catalog.sort] ? rows.sort(orders[catalog.sort]) : rows;
+  }
+
+  function catalogResults() {
+    const rows = filteredCatalog();
+    const pageSize = 16;
+    const max = Math.max(0, Math.ceil(rows.length / pageSize) - 1);
+    catalog.index = Math.min(catalog.index, max);
+    const start = catalog.index * pageSize;
+    const visible = rows.slice(start, start + pageSize);
+    const rowHtml = visible.map((r) => '<tr><td><input type="checkbox" aria-label="Seleccionar ' + e(C.title(r)) + '" data-select="' + r.id +
+      '"' + selectedAttr(selected.has(r.id)) + '></td><td class="video-cell"><button type="button" class="video-title" data-action="open-record" data-id="' + r.id + '">' +
+      e(r.original.title || 'Título original pendiente') + '</button><small>' +
+      (r.edit.title ? e(r.edit.title) + ' · ' : '') + '<a href="' + C.watchUrl(r.id) + '" target="_blank" rel="noopener">YouTube</a> · ' + r.id + '</small></td>' +
+      '<td class="family">' + e(r.edit.family || 'Sin clasificar') + '</td><td class="num">' + e(durationOf(r)) + '</td>' +
+      '<td class="num">' + e(r.original.date || '—') + '</td><td class="num">' +
+      e(r.original.views && Number.isFinite(Number(r.original.views)) ? formatInt.format(Number(r.original.views)) : r.original.views || '—') + '</td>' +
+      '<td>' + editorialPill(r.edit.status) + '</td><td>' + reviewPill(r.review.web.state) +
+      '</td><td>' + reviewPill(r.review.live.state) + '</td></tr>').join('');
+
+    return (selected.size ? '<form id="batch" class="batch"><strong>' + selected.size + ' seleccionados</strong>' +
+      input('family', '', 'aria-label="Familia para los seleccionados" maxlength="120" placeholder="Familia editorial" list="batch-families" required') +
+      '<datalist id="batch-families">' + families().map((f) => '<option value="' + e(f) + '"></option>').join('') + '</datalist>' +
+      '<button class="btn small" type="submit">Aplicar familia</button>' + button('Deseleccionar', 'clear-selection', 'small') + '</form>' : '') +
+      (visible.length ? '<div class="table-wrap" tabindex="0" role="region" aria-label="Catálogo audiovisual"><table class="catalog-table"><thead><tr>' +
+      '<th scope="col"><input type="checkbox" aria-label="Seleccionar esta página" id="select-page"' + selectedAttr(visible.every((r) => selected.has(r.id))) +
+      '></th><th scope="col">Título original</th><th scope="col">Familia editorial</th><th scope="col">Duración</th><th scope="col">Publicación</th>' +
+      '<th scope="col">Vistas históricas</th><th scope="col">Edición</th><th scope="col">Web</th><th scope="col">Live</th></tr></thead><tbody>' +
+      rowHtml + '</tbody></table></div>' : empty('No hay videos con estos filtros.')) +
+      '<div class="footer"><span>' + (rows.length ? (start + 1) + '–' + Math.min(start + pageSize, rows.length) + ' de ' + rows.length + (rows.length === 1 ? ' video' : ' videos') : '0 videos') +
+      '</span><div class="actions">' + button('Anterior', 'catalog-prev', 'small', catalog.index < 1 ? 'disabled' : '') +
+      button('Siguiente', 'catalog-next', 'small', catalog.index >= max ? 'disabled' : '') + '</div></div>';
+  }
+
+  function showLibrary() {
+    const all = state.records;
+    const pending = all.filter((r) => ['pending', 'reviewing'].includes(r.edit.status)).length;
+    return heading('Biblioteca audiovisual', 'Consulta el archivo, actualiza fichas y revisa qué puede entrar en la parrilla de prueba.',
+      button('Exportar catálogo', 'export-catalog') + addLink()) +
+      '<div class="stats">' + stat('Videos en biblioteca', all.length, 'Catálogo de trabajo') +
+      stat('Duración del catálogo', '≈ ' + durationLabel(totalTime(all)), 'Duraciones cargadas') +
+      stat('Revisión editorial abierta', pending, 'Pendientes o en revisión') +
+      stat('Familias editoriales', families().length, 'Según la clasificación actual') + '</div>' +
+      '<section class="panel" aria-label="Videos del catálogo"><div class="filters"><label class="labelled"><span aria-hidden="true">⌕</span>' +
+      input('q', catalog.q, 'type="search" aria-label="Buscar videos" placeholder="Buscar por título, enlace o ID" data-filter') +
+      '</label>' + select('family', familyOptions(catalog.family), 'aria-label="Filtrar por familia" data-filter') +
+      select('editorial', options([['', 'Todo estado editorial'], ...entries(C.editorial)], catalog.editorial), 'aria-label="Filtrar por estado editorial" data-filter') +
+      select('modality', options([['', 'Todo estado Web / Live'], ...Object.keys(C.modes).flatMap((mode) =>
+        entries(C.decisions).map(([key, label]) => [mode + ':' + key, C.modes[mode] + ' · ' + label]))],
+      catalog.modality), 'aria-label="Filtrar por aprobación" data-filter') + '</div>' +
+      '<div class="panel-head"><h2>Catálogo de videos</h2><div class="actions"><span class="hint">Orden</span>' +
+      '<div>' + select('sort', options([['source', 'Por ingesta'], ['title', 'Título'], ['views', 'Más vistas'],
+        ['duration', 'Mayor duración'], ['date', 'Más reciente']], catalog.sort), 'aria-label="Orden del catálogo" data-filter') + '</div></div></div>' +
+      '<div id="catalog-results">' + catalogResults() + '</div></section>';
+  }
+
+  function currentReport() {
+    if (ingest.mode === 'link') return C.linkReport(ingest.input, state.records);
+    if (!ingest.parsed) throw new Error('Selecciona un archivo CSV.');
+    return C.csvReport(ingest.parsed, ingest.mapping, state.records, { file: ingest.file, base: ingest.isSeed });
+  }
+
+  function showIngest() {
+    const tabs = '<div class="tabs" aria-label="Método de ingesta">' + button('Enlaces de YouTube', 'ingest-link', '',
+      'aria-pressed="' + (ingest.mode === 'link') + '"') + button('Archivo CSV', 'ingest-csv', '', 'aria-pressed="' + (ingest.mode === 'csv') + '"') + '</div>';
+    const copy = ingest.mode === 'link' ?
+      '<form id="links-form" class="panel panel-body stack">' + field('Enlaces', '<textarea name="links" rows="6" maxlength="100000" required placeholder="https://www.youtube.com/watch?v=…">' +
+      e(ingest.input) + '</textarea>') + '<p class="hint">Pega un enlace o varios separados por un salto de línea, espacio o coma. La revisión comprueba su formato.</p>' +
+      '<div class="actions"><button class="btn primary" type="submit">Revisar enlaces</button></div>' + feedback() + '</form>' :
+      '<section class="panel panel-body stack">' + field('Archivo CSV', '<input type="file" id="catalog-file" accept=".csv,text/csv">') +
+      '<p class="hint">UTF-8 · hasta 5 MB. Se aceptan comas, punto y coma o tabulaciones.</p>' + (ingest.parsed ?
+        '<form id="mapping-form" class="stack"><h2>Relacionar columnas de ' + e(ingest.file) + '</h2><div class="grid-three">' +
+        entries(fieldNames).map(([key, label]) => field(label + (key === 'url' ? ' *' : ''), select(key,
+          options([['-1', 'Sin asignar'], ...ingest.parsed.headers.map((h, i) => [String(i), h])], ingest.mapping[key])))).join('') +
+        '</div><div class="actions"><button type="submit" class="btn primary">Revisar filas</button></div>' + feedback() + '</form>' : '') + '</section>';
+    let preview = '';
+    if (ingest.checked) {
+      try {
+        const report = currentReport();
+        const n = C.summary(report);
+        preview = '<section class="panel"><div class="panel-head"><h2>Vista previa</h2><div class="actions">' +
+          pill(n.valid + ' válidos', 'valid') + pill(n.duplicate + ' duplicados') + pill(n.invalid + ' inválidos', 'invalid') +
+          pill(n.pending + ' con título o duración pendientes', 'pending') + button('Importar ' + n.valid, 'commit-ingest', 'primary', n.valid ? '' : 'disabled') +
+          '</div></div>' + (report.length ? '<div class="table-wrap"><table><thead><tr><th>Fila</th><th>Enlace</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody>' +
+          report.map((row) => '<tr><td>' + row.line + '</td><td>' + e(row.input) + '</td><td>' +
+          pill({ valid: 'Válido', duplicate: 'Duplicado', invalid: 'Inválido' }[row.type], row.type) + '</td><td>' + e(row.detail) + '</td></tr>').join('') +
+          '</tbody></table></div>' : empty('No hay enlaces para incorporar.')) + '</section>';
+      } catch (err) {
+        preview = renderBanner(err.message, 'error');
+      }
+    }
+    return heading('Ingesta', 'Agrega candidatos por enlace o importa un catálogo CSV.', '<a class="btn" href="#biblioteca">Ver biblioteca</a>') +
+      '<div class="stack">' + tabs + copy + (ingest.committed ? renderBanner(ingest.committed) : '') + '<div id="ingest-preview">' + preview + '</div></div>';
+  }
+
+  function showReview() {
+    const rows = state.records.filter((r) => (!reviewFilter.editorial || r.edit.status === reviewFilter.editorial) &&
+      (!reviewFilter.decision || r.review[reviewFilter.mode].state === reviewFilter.decision));
+    return heading('Revisión', 'Registra la evaluación editorial y las decisiones Web y Live por separado.') +
+      '<div class="stack">' + renderBanner('Las aprobaciones DEMO habilitan la parrilla de prueba. La autorización editorial y de cumplimiento se valida fuera de este prototipo.', 'warn') +
+      '<section class="panel"><div class="filters">' + select('editorial', options([['', 'Todo estado editorial'], ...entries(C.editorial)], reviewFilter.editorial),
+        'aria-label="Estado editorial" data-review-filter') + select('mode', options(entries(C.modes), reviewFilter.mode),
+        'aria-label="Modalidad de revisión" data-review-filter') + select('decision', options([['', 'Cualquier decisión'], ...entries(C.decisions)], reviewFilter.decision),
+        'aria-label="Decisión por modalidad" data-review-filter') + '</div><div class="panel-head"><h2>' + rows.length + ' fichas</h2></div>' +
+      (rows.length ? '<div class="table-wrap"><table><thead><tr><th>Título</th><th>Editorial</th><th>Derechos</th>' +
+        '<th>Web</th><th>Live</th><th>Acción</th></tr></thead><tbody>' + rows.map((r) => '<tr><td class="video-cell">' + e(C.title(r)) +
+        '</td><td>' + editorialPill(r.edit.status) + '</td><td>' + e(r.edit.rights) + '</td><td>' + reviewPill(r.review.web.state) +
+        '</td><td>' + reviewPill(r.review.live.state) + '</td><td>' + button('Revisar ficha', 'open-review', 'small', 'data-id="' + r.id + '"') +
+        '</td></tr>').join('') + '</tbody></table></div>' : empty('No hay fichas con este filtro.')) + '</section></div>';
+  }
+
+  function slotIssue(slot, list = state.slots) {
+    const r = idRecord(slot.id);
+    if (!r || !C.eligible(r, slot.mode)) return 'Revisión DEMO o duración pendiente.';
+    if (C.duration(r) !== slot.seconds || (!r.edit.duration) !== slot.estimated) return 'La duración cambió. Guarda el horario para actualizar.';
+    return C.validateSlot(slot, list, state.gap);
+  }
+
+  function planRange() {
+    const start = plan.date + 'T00:00:00';
+    return { start, end: C.addSeconds(start, 86400 * plan.range) };
+  }
+
+  function planSlots() {
+    const { start, end } = planRange();
+    return state.slots.filter((s) => s.mode === plan.mode && s.start < end && C.slotEnd(s) > start)
+      .sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  function localInput(name, value) {
+    return input(name, value, 'type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59" step="1" required');
+  }
+
+  function normalizedTime(value) {
+    return value.length === 16 ? value + ':00' : value;
+  }
+
+  function showPlan() {
+    const dayStart = plan.date + 'T19:00:00';
+    const slots = planSlots();
+    const range = planRange();
+    const good = slots.filter((slot) => !slotIssue(slot));
+    const scheduled = good.reduce((sum, slot) => sum + C.difference(
+      C.slotEnd(slot) < range.end ? C.slotEnd(slot) : range.end,
+      slot.start > range.start ? slot.start : range.start), 0);
+    const gaps = C.gaps(good, range.start, range.end);
+    const gapInfo = gaps.length ? '<details class="panel panel-body"><summary>' + gaps.length + ' ' +
+      (gaps.length === 1 ? 'hueco en la vista' : 'huecos en la vista') + '</summary><ul>' +
+      gaps.map((entry) => '<li>' + e(entry.start.replace('T', ' ') + ' a ' + entry.end.replace('T', ' ') +
+        ' · ' + durationLabel(C.difference(entry.end, entry.start))) + '</li>').join('') + '</ul></details>' : '';
+    const pool = state.records.filter((r) => C.eligible(r, plan.mode));
+    const titleLabel = (slot) => C.title(idRecord(slot.id));
+    const add = '<section class="panel panel-body stack"><h2>Agregar video</h2>' + (pool.length ?
+      '<form id="add-slot" class="stack">' + field('Video con aprobación DEMO ' + C.modes[plan.mode],
+        select('video', options([['', 'Selecciona un video'], ...pool.map((r) => [r.id, C.title(r) + ' · ' + durationOf(r)])], ''), 'required')) +
+      field('Fecha y hora de inicio', localInput('start', dayStart)) + '<div class="actions"><button class="btn primary" type="submit">Agregar a la parrilla</button></div>' +
+      feedback() + '</form>' : '<p class="hint">La modalidad necesita un video con aprobación DEMO y duración registrada.</p><a href="#revision">Ir a revisión</a>') +
+      '</section>';
+    const proposal = '<section class="panel panel-body stack"><h2>Proponer un bloque</h2><form id="proposal" class="stack">' +
+      field('Inicio del bloque', localInput('start', dayStart)) +
+      '<div class="grid-two">' + field('Duración objetivo (min)', input('minutes', '60', 'type="number" min="1" max="1440" step="1" required')) +
+      field('Familia', select('family', familyOptions(''))) + '</div><div class="actions"><button class="btn" type="submit">Calcular propuesta</button></div>' +
+      feedback() + '</form>' + (plan.proposal ? '<div class="stack"><p class="banner' + (plan.proposal.uncovered ? ' warn' : '') + '">' +
+      e(plan.proposal.additions.length + ' videos propuestos · ' +
+      (plan.proposal.uncovered ? 'sin cubrir: ' + durationLabel(plan.proposal.uncovered) : 'franja cubierta')) +
+      '</p>' + (plan.proposal.additions.length ? '<ol class="hint">' +
+      plan.proposal.additions.map((s) => '<li>' + e(s.start.replace('T', ' ') + ' · ' + titleLabel(s)) + '</li>').join('') + '</ol>' +
+      '<div class="actions">' + button('Agregar propuesta a la parrilla', 'apply-proposal', 'primary') + '</div>' : '') + '</div>' : '') + '</section>';
+
+    const slotsTable = (items) => '<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Inicio → fin</th><th>Video</th>' +
+      '<th>Estado</th><th>Reordenar</th><th>Retirar</th></tr></thead><tbody>' + items.map((s) => {
+        const issue = slotIssue(s);
+        const idx = slots.findIndex(({ key }) => key === s.key);
+        const clock = s.start.slice(11) + ' → ' + C.slotEnd(s).slice(11);
+        return '<tr><td class="num">' + e(clock) +
+          (s.start.slice(0, 10) !== C.slotEnd(s).slice(0, 10) ? '<br><small>Termina al día siguiente</small>' : '') +
+          '</td><td><button type="button" data-action="open-record" data-id="' + s.id + '" class="video-title">' + e(titleLabel(s)) +
+          '</button><br><small class="muted">' + e((s.estimated ? 'Horario estimado · ' : '') + durationLabel(s.seconds)) + '</small></td>' +
+          '<td>' + (issue ? pill('Bloqueado', 'rejected') + '<br><small>' + e(issue) + '</small>' : pill('DEMO', 'demo')) +
+          '</td><td><div class="actions">' + button('Editar hora', 'edit-slot', 'small', 'data-key="' + e(s.key) + '"') +
+          button('Subir', 'slot-up', 'small', 'data-key="' + e(s.key) + '"' + (idx === 0 ? ' disabled' : '')) +
+          button('Bajar', 'slot-down', 'small', 'data-key="' + e(s.key) + '"' + (idx === slots.length - 1 ? ' disabled' : '')) + '</div></td>' +
+          '<td>' + button('Retirar', 'remove-slot', 'small danger', 'data-key="' + e(s.key) + '"') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    let days = '';
+    for (let i = 0; i < plan.range; i++) {
+      const date = C.addSeconds(range.start, 86400 * i).slice(0, 10);
+      const onDay = slots.filter((s) => s.start.slice(0, 10) === date || (i === 0 && s.start < range.start));
+      days += '<h3 class="timeline-day">' + e(guayaquilDate(date)) + '</h3>' +
+        (onDay.length ? slotsTable(onDay) : empty('Sin espacios de prueba.'));
+    }
+
+    return heading('Parrilla', 'Organiza bloques de prueba en hora de Ecuador continental.', button('Exportar CSV', 'export-plan-csv') +
+      button('Exportar JSON', 'export-plan-json')) + '<div class="stack">' +
+      renderBanner('Programación DEMO. Los horarios con duración del CSV son estimados. Zona America/Guayaquil (UTC−5).', 'warn') +
+      '<section class="panel panel-body"><div class="plan-fields">' +
+      field('Fecha inicial', input('date', plan.date, 'type="date" min="2000-01-01" max="2099-12-31" data-plan')) +
+      field('Modalidad', select('mode', options(entries(C.modes), plan.mode), 'data-plan')) +
+      field('Vista', select('range', options([['1', 'Día'], ['7', '7 días']], plan.range), 'data-plan')) +
+      '<form id="rotation" class="actions">' + field('Repetición mínima (min)', input('gap', state.gap, 'type="number" min="0" max="10080" required')) +
+      '<button class="btn small" type="submit">Guardar</button></form></div></section>' +
+      '<div class="grid-two">' + add + proposal + '</div>' +
+      '<section class="panel"><div class="panel-head"><h2>Programación ' + C.modes[plan.mode] + '</h2><span class="hint">' +
+      e(good.length + ' espacios utilizables · ' + durationLabel(scheduled)) + '</span></div>' + days + '</section>' + gapInfo +
+      (plan.mode === 'web' ? showPromos() : '') + '</div>';
+  }
+
+  function showPromos() {
+    return '<details class="panel panel-body"><summary>Autopauta editorial web</summary><div class="stack section-gap"><p class="hint">' +
+      'Registra enlaces editoriales para espacios propios fuera del reproductor. Este borrador guarda las piezas y sus enlaces.</p>' +
+      '<form id="promo" class="plan-fields">' + field('Título de la pieza', input('title', '', 'maxlength="160" required')) +
+      field('Destino HTTPS', input('url', '', 'type="url" maxlength="1000" required')) +
+      '<div><button class="btn" type="submit">Agregar pieza</button></div>' + feedback() + '</form>' +
+      (state.promos.length ? '<ul>' + state.promos.map((p) => '<li><a href="' + e(p.url) + '" target="_blank" rel="noopener">' + e(p.title) +
+        '</a> ' + button('Retirar', 'remove-promo', 'small', 'data-key="' + e(p.key) + '"') + '</li>').join('') + '</ul>' : '') + '</div></details>';
+  }
+
+  function showControl() {
+    return heading('Control', 'Consulta el estado de las conexiones y conserva el trabajo editorial.', button('Descargar respaldo JSON', 'export-backup', 'primary')) +
+      '<div class="stack"><div class="grid-two">' +
+      '<section class="panel panel-body stack"><h2>Estado operativo</h2>' + detailList([
+        ['Almacenamiento', local ? 'Este navegador y este origen web' : 'Memoria de la sesión'], ['YouTube Data API', 'Sin conexión'],
+        ['Reproductor', 'Inserción oficial al solicitar una vista previa'], ['Derechos y monetización', 'Validación humana pendiente'],
+        ['Emisión real', 'Deshabilitada'], ['Inversión adicional aplicada', '0 dólares']
+      ]) + '<div class="actions"><button class="btn" type="button" disabled>Iniciar emisión real</button></div>' +
+      '<p class="hint">Requiere archivos autorizados, revisión de cumplimiento y aprobación expresa de Dirección Editorial.</p></section>' +
+      '<section class="panel panel-body stack"><h2>Respaldo local</h2>' +
+      '<p class="hint">El JSON conserva filas originales, ediciones, revisiones, parrilla y cambios. Puedes abrirlo en otro navegador con esta misma versión.</p>' +
+      field('Restaurar un respaldo JSON', '<input type="file" id="backup-file" accept=".json,application/json">') + feedback() +
+      '<p class="hint">La restauración reemplaza el catálogo y la parrilla de este navegador después de confirmar.</p></section></div>' +
+      '<section class="panel"><div class="panel-head"><h2>Registro de cambios</h2><span class="hint">' + state.log.length +
+      ' eventos locales</span></div><div class="table-wrap"><table><thead><tr><th>Fecha Ecuador</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>' +
+      [...state.log].reverse().map((entry) => '<tr><td class="num">' +
+        e(Number.isFinite(Date.parse(entry.at)) ? formatDate.format(new Date(entry.at)) : entry.at) +
+        '</td><td>' + e(entry.action) + '</td><td>' + e(entry.detail) + '</td></tr>').join('') +
+      '</tbody></table></div></section></div>';
+  }
+
+  function render() {
+    const views = { inicio: showHome, biblioteca: showLibrary, ingesta: showIngest,
+      revision: showReview, parrilla: showPlan, control: showControl };
+    main.innerHTML = (storageWarning ? renderBanner(storageWarning, 'warn') : '') + views[page]();
+  }
+
+  function drawerFrame(title, content, subtitle = '') {
+    drawer.innerHTML = '<div class="drawer-head"><div><small class="muted">' + e(subtitle) +
+      '</small><h2 id="drawer-title" tabindex="-1">' + e(title) + '</h2></div>' +
+      button('Cerrar', 'close-drawer', 'small') + '</div><div class="drawer-body stack">' + content + '</div>';
+    if (!drawer.open) drawer.showModal();
+    drawer.querySelector('#drawer-title').focus();
+  }
+
+  function officialPlayer(r) {
+    return '<div class="actions">' + button('Cargar reproductor de YouTube', 'load-player', '', 'data-id="' + r.id + '"') +
+      '<a class="btn" href="' + C.watchUrl(r.id) + '" target="_blank" rel="noopener">Abrir en YouTube</a></div>' +
+      '<div id="player-host"></div><p class="hint">El reproductor se carga a petición, sin reproducción automática. ' +
+      (location.protocol === 'file:' ? 'Si abriste el HTML como archivo, usa el enlace directo o ejecuta la versión servida por HTTP.' :
+        'Si el video restringe la inserción, usa el enlace directo.') + '</p>';
+  }
+
+  function showRecord(id, tab = drawerTab) {
+    const r = idRecord(id);
+    if (!r) return;
+    recordId = id;
+    drawerTab = tab;
+    const tabs = '<div class="tabs" aria-label="Secciones de la ficha">' +
+      [['ficha', 'Ficha'], ['revision', 'Revisión'], ['origen', 'Datos fuente']].map(([key, label]) =>
+        button(label, 'record-tab', '', 'data-tab="' + key + '" aria-pressed="' + (tab === key) + '"')).join('') + '</div>';
+    const source = r.source;
+    let content;
+    if (tab === 'revision') {
+      content = '<div class="stack">' + renderBanner('Web y Live se registran por separado. DEMO identifica decisiones para las pruebas del administrador.', 'warn') +
+        Object.keys(C.modes).map((mode) => {
+          const check = r.review[mode];
+          return '<form class="panel panel-body stack compact review-form" data-mode="' + mode + '"><div class="actions"><h3>' + C.modes[mode] +
+            '</h3>' + reviewPill(check.state) + '</div>' + field('Decisión de prueba', select('state', options(entries(C.decisions), check.state))) +
+            field('Revisor', input('reviewer', check.reviewer, 'maxlength="100" required')) +
+            field('Motivo', '<textarea name="reason" rows="2" maxlength="4000" required>' + e(check.reason) + '</textarea>') +
+            (check.at ? '<p class="hint">Última revisión ' + e(formatDate.format(new Date(check.at))) + '</p>' : '') +
+            '<div class="actions"><button type="submit" class="btn">Guardar decisión ' + C.modes[mode] + '</button></div>' + feedback() + '</form>';
+        }).join('') + '</div>';
+    } else if (tab === 'origen') {
+      content = '<section class="panel panel-body stack"><h3>Procedencia</h3>' + detailList([
+        ['Tipo', source.kind === 'csv' ? 'CSV' : 'Enlace ingresado'], ['Archivo', source.file], ['Fila', source.line],
+        ['Período de métricas', source.period], ['Fecha de ingesta', source.at],
+        ['Consulta oficial', 'Pendiente · API sin conexión'], ['Descripción, canal y miniatura', 'Pendientes'],
+        ['Disponibilidad e inserción', 'Pendientes de verificación'], ['Identificador', r.id],
+        ['Enlace original', r.original.url]
+      ]) + '</section>' +
+      (source.raw.length ? '<section class="panel panel-body stack"><h3>Fila original</h3>' + detailList(source.raw) + '</section>' : '') +
+      '<section class="panel panel-body stack"><h3>Historial de esta ficha</h3>' + detailList(state.log.filter((l) => l.detail.includes('[' + id + ']'))
+        .map((l) => [l.action, l.at + ' · ' + l.detail]).reverse()) + '</section>';
+    } else {
+      const choices = (value, list) => options([...new Set([value, 'Pendiente', ...list])].map((x) => [x, x]), value);
+      content = officialPlayer(r) + '<form id="record-form" class="stack"><div class="grid-two">' +
+        field('Título editorial', input('title', r.edit.title, 'maxlength="240"')) +
+        field('Familia editorial', input('family', r.edit.family, 'maxlength="120" list="record-families"')) +
+        '<datalist id="record-families">' + families().map((f) => '<option value="' + e(f) + '"></option>').join('') + '</datalist>' +
+        field('Duración confirmada (segundos)', input('duration', r.edit.duration, 'type="number" min="1" max="86400" step="1"')) +
+        field('Estado editorial', select('status', options(entries(C.editorial), r.edit.status))) +
+        field('Vigencia', select('freshness', choices(r.edit.freshness, ['Vigente', 'Revisar antes de usar', 'Desactualizado']))) +
+        field('Calidad', select('quality', choices(r.edit.quality, ['Adecuada', 'Requiere edición', 'Inadecuada']))) +
+        field('Segmentos comerciales', select('commercial', choices(r.edit.commercial, ['Observados', 'Sin segmentos observados']))) +
+        field('Revisión de derechos', select('rights', choices(r.edit.rights, ['En revisión', 'Requiere permiso', 'Evidencia registrada']))) +
+        '</div><p class="hint">Duración de referencia ' + e(durationOf(r)) + '. Título y demás datos del origen se conservan.</p>' +
+        field('Etiquetas', input('tags', r.edit.tags, 'maxlength="300" placeholder="Separa las etiquetas con comas"')) +
+        field('Sinopsis', textArea('synopsis', r.edit.synopsis)) +
+        field('Restricciones conocidas', textArea('restrictions', r.edit.restrictions)) +
+        field('Referencia de archivo propio autorizado', input('asset', r.edit.asset, 'maxlength="500"')) +
+        field('Notas editoriales y evidencia', textArea('notes', r.edit.notes)) +
+        '<div class="actions"><button class="btn primary" type="submit">Guardar ficha</button></div>' + feedback() + '</form>';
+    }
+    drawerFrame(r.original.title || C.title(r), tabs + content, 'Ficha audiovisual · ' + r.id);
+  }
+
+  function slotWithRecord(r, start, key = makeKey()) {
+    return { key, id: r.id, mode: plan.mode, start: normalizedTime(start), seconds: C.duration(r), estimated: !r.edit.duration };
+  }
+
+  function makeKey() {
+    return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function saveSlot(form, old, data) {
+    const id = old?.id || data.get('video');
+    const r = idRecord(id);
+    if (!r || !C.eligible(r, plan.mode)) return showError(form, 'Este video necesita aprobación DEMO en la modalidad y duración disponible.');
+    const next = slotWithRecord(r, data.get('start'), old?.key);
+    const issue = C.validateSlot(next, state.slots, state.gap);
+    if (issue) return showError(form, issue);
+    if (commit(old ? 'Horario actualizado' : 'Video programado en DEMO', C.title(r) + ' · ' + next.start + ' · [' + id + ']', (draft) => {
+      draft.slots = [...draft.slots.filter((s) => s.key !== next.key), next];
+    })) {
+      if (drawer.open) drawer.close();
+      plan.date = next.start.slice(0, 10);
+      plan.proposal = null;
+      render();
+      notify(old ? 'Horario actualizado.' : 'Video agregado a la parrilla DEMO.');
+    }
+  }
+
+  function shiftSlot(key, direction) {
+    const sorted = planSlots();
+    const position = sorted.findIndex((s) => s.key === key);
+    const target = position + direction;
+    if (position < 0 || !sorted[target]) return;
+    const i = Math.min(position, target);
+    const first = sorted[i], second = sorted[i + 1];
+    const rest = state.slots.filter((s) => ![first.key, second.key].includes(s.key));
+    if (slotIssue(first) || slotIssue(second)) return notify('Actualiza los espacios bloqueados antes de reordenar.');
+    const gap = C.difference(second.start, C.slotEnd(first));
+    const movedSecond = { ...second, start: first.start };
+    const movedFirst = { ...first, start: C.addSeconds(C.slotEnd(movedSecond), gap) };
+    const issue = C.validateSlot(movedSecond, [...rest, movedFirst], state.gap) ||
+      C.validateSlot(movedFirst, [...rest, movedSecond], state.gap);
+    if (issue) return notify(issue);
+    if (commit('Parrilla reordenada', C.title(idRecord(first.id)) + ' · ' + C.title(idRecord(second.id)), (draft) => {
+      draft.slots = [...rest, movedSecond, movedFirst];
+    })) {
+      plan.proposal = null;
+      render();
+      notify('Orden actualizado.');
+    }
+  }
+
+  function applyProposal() {
+    const proposal = plan.proposal;
+    if (!proposal?.additions.length) return;
+    const accepted = [];
+    for (const item of proposal.additions) {
+      const slot = { ...item, key: makeKey() };
+      const issue = slotIssue(slot, [...state.slots, ...accepted]);
+      if (issue) return notify(issue);
+      accepted.push(slot);
+    }
+    if (commit('Bloque propuesto agregado en DEMO', accepted.length + ' videos · ' + C.modes[plan.mode], (draft) => {
+      draft.slots.push(...accepted);
+    })) {
+      plan.date = accepted[0].start.slice(0, 10);
+      plan.proposal = null;
+      render();
+      notify('Bloque agregado a la parrilla DEMO.');
+    }
+  }
+
+  function exportPlan(isJson) {
+    const items = planSlots().map((s) => ({ id: s.id, title: C.title(idRecord(s.id)), url: C.watchUrl(s.id), mode: C.modes[s.mode],
+      start: s.start, end: C.slotEnd(s), durationSeconds: s.seconds, estimated: s.estimated, demo: true, blockingReason: slotIssue(s) }));
+    if (isJson) return download('Michipiti_Play_parrilla.json', JSON.stringify({ timezone: C.timezone, mode: C.modes[plan.mode],
+      demo: true, ...planRange(), items, ...(plan.mode === 'web' ? { webPromotions: state.promos } : {}) }, null, 2), 'application/json');
+    const headers = ['ID', 'Título', 'YouTube', 'Modalidad', 'Inicio', 'Fin', 'Duración (s)', 'Estimada', 'Estado DEMO', 'Motivo de bloqueo', 'Zona horaria'];
+    return download('Michipiti_Play_parrilla.csv', C.toCsv([headers, ...items.map((s) => [s.id, s.title, s.url, s.mode, s.start, s.end,
+      s.durationSeconds, s.estimated ? 'Sí' : 'No', s.blockingReason ? 'Bloqueado' : 'Programado', s.blockingReason, C.timezone])]), 'text/csv;charset=utf-8');
+  }
+
+  function updateResults() {
+    document.getElementById('catalog-results').innerHTML = catalogResults();
+  }
+
+  const actions = {
+    'open-record': (el) => { previousFocus = el; showRecord(el.dataset.id, 'ficha'); },
+    'open-review': (el) => { previousFocus = el; showRecord(el.dataset.id, 'revision'); },
+    'close-drawer': () => drawer.close(),
+    'record-tab': (el) => showRecord(recordId, el.dataset.tab),
+    'load-player': (el) => {
+      const iframe = document.createElement('iframe');
+      iframe.className = 'player';
+      iframe.title = 'Reproductor de YouTube: ' + C.title(idRecord(el.dataset.id));
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'encrypted-media; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.src = C.embedUrl(el.dataset.id);
+      document.getElementById('player-host').replaceChildren(iframe);
+      iframe.tabIndex = 0;
+      iframe.focus();
+    },
+    'clear-selection': () => { selected.clear(); updateResults(); },
+    'catalog-prev': () => { catalog.index--; updateResults(); },
+    'catalog-next': () => { catalog.index++; updateResults(); },
+    'ingest-link': () => { ingest.mode = 'link'; ingest.checked = false; ingest.committed = ''; render(); },
+    'ingest-csv': () => { ingest.mode = 'csv'; ingest.checked = false; ingest.committed = ''; render(); },
+    'commit-ingest': () => {
+      const report = currentReport();
+      const valid = report.filter((r) => r.record);
+      const n = C.summary(report);
+      if (!valid.length) return;
+      const detail = n.valid + ' incorporados · ' + n.duplicate + ' duplicados · ' + n.invalid + ' inválidos';
+      if (commit('Ingesta ' + (ingest.mode === 'csv' ? 'CSV' : 'por enlace'), detail, (draft) => {
+        draft.records.push(...valid.map((r) => r.record));
+      })) {
+        ingest.checked = false;
+        ingest.committed = detail;
+        if (ingest.mode === 'link') ingest.input = '';
+        render();
+        notify(detail);
+      }
+    },
+    'export-catalog': () => download('Michipiti_Play_catalogo.csv', C.toCsv(C.catalogRows(state.records)), 'text/csv;charset=utf-8'),
+    'export-backup': () => download('Michipiti_Play_respaldo.json', JSON.stringify(state, null, 2), 'application/json'),
+    'export-plan-csv': () => exportPlan(false),
+    'export-plan-json': () => exportPlan(true),
+    'edit-slot': (el) => {
+      const slot = state.slots.find((s) => s.key === el.dataset.key);
+      previousFocus = el;
+      drawerFrame(C.title(idRecord(slot.id)), '<form id="edit-slot-form" data-key="' + e(slot.key) + '" class="stack">' +
+        field('Fecha y hora de inicio', localInput('start', slot.start)) +
+        '<div class="actions"><button class="btn primary" type="submit">Guardar horario</button></div>' + feedback() + '</form>', 'Parrilla DEMO · ' + C.modes[slot.mode]);
+    },
+    'slot-up': (el) => shiftSlot(el.dataset.key, -1),
+    'slot-down': (el) => shiftSlot(el.dataset.key, 1),
+    'remove-slot': (el) => {
+      const slot = state.slots.find((s) => s.key === el.dataset.key);
+      if (commit('Espacio retirado de la parrilla', C.title(idRecord(slot.id)) + ' · ' + slot.start, (draft) => {
+        draft.slots = draft.slots.filter((s) => s.key !== slot.key);
+      })) {
+        plan.proposal = null;
+        render();
+        notify('Espacio retirado.');
+      }
+    },
+    'apply-proposal': applyProposal,
+    'remove-promo': (el) => {
+      if (commit('Pieza de autopauta retirada', state.promos.find((p) => p.key === el.dataset.key).title, (draft) => {
+        draft.promos = draft.promos.filter((p) => p.key !== el.dataset.key);
+      })) {
+        render();
+        main.querySelector('details:last-child').open = true;
+        notify('Pieza retirada.');
+      }
+    }
+  };
+
+  async function changeFile(el) {
+    const file = el.files?.[0];
+    if (!file) return;
+    if (file.size > maxFile) return notify('El archivo supera 5 MB.');
+    try {
+      if (el.id === 'catalog-file') {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+        if (!el.isConnected || el.files?.[0] !== file) return;
+        const parsed = C.parseCsv(text);
+        const isSeed = text.replace(/^\uFEFF/, '') === globalThis.PlaySeed.replace(/^\uFEFF/, '');
+        ingest = { ...ingest, file: file.name, parsed, mapping: parsed.mapping, checked: false, committed: '', isSeed };
+        render();
+      } else {
+        const backup = JSON.parse(await file.text());
+        if (!el.isConnected || el.files?.[0] !== file) return;
+        if (!C.validState(backup)) return notify('El archivo no es un respaldo compatible con V0.1.');
+        if (window.confirm('¿Restaurar el respaldo y reemplazar el catálogo y la parrilla de este navegador?') &&
+          commit('Respaldo restaurado', file.name, (draft) => Object.assign(draft, backup))) {
+          selected.clear();
+          catalog.index = 0;
+          plan.proposal = null;
+          render();
+          notify('Respaldo restaurado.');
+        }
+        if (el.isConnected) el.value = '';
+      }
+    } catch (err) {
+      if (el.id === 'catalog-file') {
+        ingest.parsed = null;
+        ingest.checked = false;
+        ingest.committed = '';
+        render();
+      }
+      notify(el.id === 'catalog-file' ? 'El CSV no se pudo leer. ' + err.message : 'El respaldo JSON no se pudo leer.');
+    }
+  }
+
+  function route() {
+    const requested = location.hash.slice(1);
+    if (requested === 'main') return;
+    page = Object.hasOwn(pages, requested) ? requested : 'biblioteca';
+    if (drawer.open) drawer.close();
+    updateChrome();
+    render();
+  }
+
+  function handleSubmit(form) {
+    const data = new FormData(form);
+    const get = (key) => String(data.get(key) ?? '').trim();
+    if (form.id === 'links-form') {
+      ingest.input = String(data.get('links') ?? '');
+      ingest.checked = true;
+      ingest.committed = '';
+      render();
+    } else if (form.id === 'mapping-form') {
+      ingest.mapping = Object.fromEntries(Object.keys(C.fields).map((key) => [key, Number(get(key))]));
+      ingest.checked = true;
+      ingest.committed = '';
+      render();
+    } else if (form.id === 'batch') {
+      const family = get('family');
+      if (!family) return notify('Escribe una familia editorial.');
+      if (commit('Clasificación por lote', family + ' · ' + [...selected].map((id) => '[' + id + ']').join(' '), (draft) => {
+        draft.records.filter((r) => selected.has(r.id)).forEach((r) => { r.edit.family = family; });
+      })) {
+        selected.clear();
+        render();
+        notify('Familia editorial actualizada.');
+      }
+    } else if (form.id === 'record-form') {
+      const id = recordId;
+      const changes = Object.fromEntries(Object.keys(idRecord(id).edit).map((key) => [key, get(key)]));
+      changes.duration = changes.duration ? Number(changes.duration) : null;
+      if (commit('Ficha actualizada', '[' + id + '] · ' + C.title(idRecord(id)), (draft) => {
+        draft.records.find((r) => r.id === id).edit = changes;
+      })) {
+        plan.proposal = null;
+        render();
+        showRecord(id, 'ficha');
+        notify('Ficha guardada.');
+      }
+    } else if (form.classList.contains('review-form')) {
+      const id = recordId;
+      const mode = form.dataset.mode;
+      const reviewer = get('reviewer'), reason = get('reason'), decision = get('state');
+      if (!reviewer || !reason) return showError(form, 'Indica el revisor y el motivo.');
+      if (commit('Decisión ' + C.modes[mode], '[' + id + '] · ' + C.decisions[decision] + ' · ' + reviewer + ' · ' + reason, (draft) => {
+        draft.records.find((r) => r.id === id).review[mode] = { state: decision, reviewer, reason, at: new Date().toISOString() };
+      })) {
+        plan.proposal = null;
+        render();
+        showRecord(id, 'revision');
+        notify('Decisión guardada.');
+      }
+    } else if (form.id === 'add-slot' || form.id === 'edit-slot-form') {
+      saveSlot(form, state.slots.find((s) => s.key === form.dataset.key), data);
+    } else if (form.id === 'proposal') {
+      const start = normalizedTime(get('start'));
+      if (!C.isWallTime(start)) return showError(form, 'Indica una fecha y hora válidas.');
+      plan.proposal = C.propose({ start, seconds: Number(get('minutes')) * 60, mode: plan.mode, family: get('family'),
+        minimum: state.gap, records: state.records, slots: state.slots, usable: state.slots.filter((s) => !slotIssue(s)) });
+      render();
+      const nextForm = document.getElementById('proposal');
+      for (const name of ['start', 'minutes', 'family']) nextForm.elements[name].value = get(name);
+    } else if (form.id === 'rotation') {
+      const gap = Number(get('gap'));
+      if (commit('Intervalo de repetición actualizado', gap + ' min entre inicios del mismo video', (draft) => { draft.gap = gap; })) {
+        plan.proposal = null;
+        render();
+        notify('Intervalo mínimo guardado.');
+      }
+    } else if (form.id === 'promo') {
+      const url = C.safeHttps(get('url'));
+      const title = get('title');
+      if (!url || !title) return showError(form, 'Ingresa un título y una URL con HTTPS.');
+      if (commit('Pieza de autopauta agregada', title, (draft) => { draft.promos.push({ key: makeKey(), title, url }); })) {
+        render();
+        main.querySelector('details:last-child').open = true;
+        notify('Pieza registrada.');
+      }
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-action]');
+    if (!target || target.disabled) return;
+    actions[target.dataset.action]?.(target);
+  });
+  document.addEventListener('submit', (event) => {
+    event.preventDefault();
+    handleSubmit(event.target);
+  });
+  document.addEventListener('input', (event) => {
+    if (event.target.name === 'q' && event.target.hasAttribute('data-filter')) {
+      catalog.q = event.target.value;
+      catalog.index = 0;
+      updateResults();
+    }
+    if (event.target.name === 'links') {
+      ingest.input = event.target.value;
+      if (ingest.checked) {
+        ingest.checked = false;
+        document.getElementById('ingest-preview')?.replaceChildren();
+      }
+    }
+  });
+  document.addEventListener('change', (event) => {
+    const el = event.target;
+    if (el.matches('select[data-filter]')) {
+      catalog[el.name] = el.value;
+      catalog.index = 0;
+      updateResults();
+    } else if (el.matches('[data-select], #select-page')) {
+      const ids = el.id === 'select-page' ? [...main.querySelectorAll('[data-select]')].map((item) => item.dataset.select) : [el.dataset.select];
+      ids.forEach((id) => el.checked ? selected.add(id) : selected.delete(id));
+      const wasAll = el.id === 'select-page';
+      updateResults();
+      const replacement = wasAll ? document.getElementById('select-page') : main.querySelector('[data-select="' + ids[0] + '"]');
+      replacement?.focus();
+    } else if (el.matches('[data-review-filter]')) {
+      reviewFilter[el.name] = el.value;
+      render();
+      main.querySelector('[data-review-filter][name="' + el.name + '"]')?.focus();
+    } else if (el.matches('[data-plan]')) {
+      if (el.name === 'date' && (!el.value || !el.validity.valid || !C.isWallTime(el.value + 'T00:00:00'))) {
+        el.value = plan.date;
+        return notify('Elige una fecha válida.');
+      }
+      plan[el.name] = el.name === 'range' ? Number(el.value) : el.value;
+      plan.proposal = null;
+      render();
+      main.querySelector('[data-plan][name="' + el.name + '"]')?.focus();
+    } else if (el.matches('#catalog-file, #backup-file')) {
+      void changeFile(el);
+    } else if (el.closest('#mapping-form') && ingest.checked) {
+      ingest.checked = false;
+      document.getElementById('ingest-preview')?.replaceChildren();
+    }
+  });
+  drawer.addEventListener('close', () => {
+    drawer.replaceChildren();
+    if (previousFocus?.isConnected) previousFocus.focus();
+  });
+  document.getElementById('brand').innerHTML = '<img src="' + e(brand.logo) + '" alt=""><span class="brand-text"><strong>' +
+    e(brand.name) + '</strong><small>' + e(brand.imprint) + '</small></span>';
+  document.title = brand.name + ' · Administrador audiovisual';
+  document.documentElement.style.setProperty('--accent', brand.accent);
+  document.getElementById('version').textContent = 'V' + brand.version;
+  readStorage();
+  addEventListener('hashchange', route);
+  route();
+})();
+
+</script>
+</body>
+</html>

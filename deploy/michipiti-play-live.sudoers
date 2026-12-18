@@ -1,0 +1,3 @@
+www-data ALL=(root) NOPASSWD: /bin/systemctl ^start michipiti-play-live@[0-9]+[.]service$
+www-data ALL=(root) NOPASSWD: /bin/systemctl ^stop michipiti-play-live@[0-9]+[.]service$
+www-data ALL=(root) NOPASSWD: /bin/systemctl ^restart michipiti-play-live@[0-9]+[.]service$
