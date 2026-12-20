@@ -49,4 +49,13 @@ return [
         'systemd_unit' => env('MICHIPITI_LIVE_SYSTEMD_UNIT', 'michipiti-play-live'),
     ],
 
+    'yt_dlp' => [
+        'binary' => env('YTDLP_BIN', 'yt-dlp'),
+        'format' => env('YTDLP_FORMAT', 'bestvideo+bestaudio/best'),
+        'timeout' => (int) env('YTDLP_TIMEOUT', 21600),
+        'js_runtime' => env('YTDLP_JS_RUNTIME', 'node'),
+        'remote_components' => env('YTDLP_REMOTE_COMPONENTS', 'ejs:github'),
+        'player_client' => env('YTDLP_PLAYER_CLIENT', 'web_embedded'),
+    ],
+
 ];

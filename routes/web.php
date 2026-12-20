@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CortinillaController;
 use App\Http\Controllers\PlayController;
 use App\Http\Controllers\YouTubeOAuthController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/videos/{video}/revision', [PlayController::class, 'updateReview'])->name('videos.review');
     Route::post('/videos/{video}/media/sync', [PlayController::class, 'syncMedia'])->name('videos.media.sync');
     Route::get('/parrilla', [PlayController::class, 'schedule'])->name('parrilla');
+    Route::get('/cortinillas', [CortinillaController::class, 'index'])->name('cortinillas');
+    Route::post('/cortinillas', [CortinillaController::class, 'store'])->name('cortinillas.store');
+    Route::patch('/cortinillas/{cortinilla}/toggle', [CortinillaController::class, 'toggle'])->name('cortinillas.toggle');
+    Route::delete('/cortinillas/{cortinilla}', [CortinillaController::class, 'destroy'])->name('cortinillas.destroy');
     Route::post('/parrilla', [PlayController::class, 'addSlot'])->name('parrilla.store');
     Route::post('/parrilla/live/prepare', [PlayController::class, 'prepareLive'])->name('parrilla.live.prepare');
     Route::get('/control', [PlayController::class, 'control'])->name('control');

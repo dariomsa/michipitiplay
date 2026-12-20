@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\LiveRun;
 use App\Models\ScheduleSlot;
+use App\Models\Cortinilla;
+use App\Models\LiveRunItem;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 use RuntimeException;
@@ -45,9 +47,9 @@ class FfmpegService
         return ['running' => ($values['ActiveState'] ?? null) === 'active' && ($values['SubState'] ?? null) === 'running', 'pid' => (int) ($values['MainPID'] ?? 0), 'exit_code' => $values['ExecMainStatus'] ?? null];
     }
 
-    public function runForeground(LiveRun $run, iterable $slots): int
+    public function runForeground(LiveRun $run, iterable $slots, iterable $cortinillas = [], iterable $items = []): int
     {
-        [$command, $logPath] = $this->commandFor($run, $slots);
+        [$command, $logPath] = $this->commandFor($run, $slots, $cortinillas, $items);
         $run->update(['ffmpeg_log_path' => $logPath, 'status' => 'checking', 'error' => null]);
         $process = new Process($command);
         $process->setTimeout(null);
@@ -71,7 +73,8 @@ class FfmpegService
 
     public function start(LiveRun $run, iterable $slots): int
     {
-        [$arguments, $logPath] = $this->commandFor($run, $slots);
+        $items = $run->items()->with(['video', 'cortinilla'])->get();
+        [$arguments, $logPath] = $this->commandFor($run, $slots, $run->cortinillas()->where('active', true)->where('approved_live', true)->get(), $items);
         $run->update(['ffmpeg_log_path' => $logPath]);
         $process = new Process($arguments);
         $process->disableOutput();
@@ -81,18 +84,36 @@ class FfmpegService
         return (int) $process->getPid();
     }
 
-    private function commandFor(LiveRun $run, iterable $slots): array
+    private function commandFor(LiveRun $run, iterable $slots, iterable $cortinillas = [], iterable $items = []): array
     {
         $paths = [];
+        $playlistLines = [];
+        if (is_countable($items) && count($items) > 0) {
+            foreach ($items as $item) {
+                if (! $item instanceof LiveRunItem) continue;
+                $path = $item->item_type === 'video' ? $item->video?->media_path : $item->cortinilla?->path;
+                if (! $path || ! Storage::disk('local')->exists($path)) throw new RuntimeException('Falta un archivo local de la parrilla.');
+                $playlistLines[] = "file '" . str_replace("'", "'\\''", Storage::disk('local')->path($path)) . "'";
+                $playlistLines[] = 'duration ' . $item->seconds;
+            }
+        }
+        $curtainPaths = [];
+        foreach ($cortinillas as $cortinilla) {
+            if (! $cortinilla instanceof Cortinilla || ! Storage::disk('local')->exists($cortinilla->path)) throw new RuntimeException('Falta un archivo local de cortinilla.');
+            $curtainPaths[] = Storage::disk('local')->path($cortinilla->path);
+        }
+        $curtainIndex = 0;
         foreach ($slots as $slot) {
             $path = $slot->video->media_path;
             if (! $path || ! Storage::disk('local')->exists($path)) throw new RuntimeException('Falta un archivo local de la parrilla.');
             $paths[] = Storage::disk('local')->path($path);
+            if ($curtainPaths) $paths[] = $curtainPaths[$curtainIndex++ % count($curtainPaths)];
         }
-        if (! $paths) throw new RuntimeException('No hay archivos para emitir.');
+        if (! $paths && ! $playlistLines) throw new RuntimeException('No hay archivos para emitir.');
 
         $playlist = 'live-runs/' . $run->id . '.txt';
-        $contents = collect($paths)->map(fn (string $path): string => "file '" . str_replace("'", "'\\''", $path) . "'")->implode("\n") . "\n";
+        if (! $playlistLines) $playlistLines = collect($paths)->map(fn (string $path): string => "file '" . str_replace("'", "'\\''", $path) . "'")->all();
+        $contents = implode("\n", $playlistLines) . "\n";
         Storage::disk('local')->put($playlist, $contents);
         $rtmp = rtrim((string) $run->ingestion_address, '/') . '/' . $run->stream_name;
         if (! $run->ingestion_address || ! $run->stream_name) throw new RuntimeException('YouTube no devolvió los datos RTMP.');
@@ -102,7 +123,7 @@ class FfmpegService
         $arguments = [
             'ffmpeg', '-hide_banner', '-loglevel', 'warning', '-re', '-stream_loop', '-1', '-f', 'concat', '-safe', '0', '-i', Storage::disk('local')->path($playlist),
             '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '2500k', '-maxrate', '2500k', '-bufsize', '5000k', '-pix_fmt', 'yuv420p', '-g', '60',
-            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', ...($run->duration_minutes ? ['-t', (string) ((int) $run->duration_minutes * 60)] : []), '-f', 'flv', $rtmp,
+            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', ...($run->duration_seconds || $run->duration_minutes ? ['-t', (string) ($run->duration_seconds ?: ((int) $run->duration_minutes * 60))] : []), '-f', 'flv', $rtmp,
         ];
         return [$arguments, $logPath];
     }

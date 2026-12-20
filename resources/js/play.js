@@ -8,11 +8,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!playlistForm) return;
     const dialog = document.querySelector('#playlist-dialog');
     const selected = [];
+    const selectedCurtains = [];
     const hidden = document.querySelector('#selected-video-ids');
+    const hiddenCurtains = document.querySelector('#selected-curtain-ids');
     const syncSelected = () => {
         hidden.replaceChildren(...selected.map((id) => {
             const input = document.createElement('input');
             input.type = 'hidden'; input.name = 'video_ids[]'; input.value = id;
+            return input;
+        }));
+    };
+    const syncCurtains = () => {
+        if (!hiddenCurtains) return;
+        hiddenCurtains.replaceChildren(...selectedCurtains.map((id) => {
+            const input = document.createElement('input');
+            input.type = 'hidden'; input.name = 'cortinilla_ids[]'; input.value = id;
             return input;
         }));
     };
@@ -26,6 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const family = event.target.value;
         document.querySelectorAll('.playlist-video').forEach((video) => { video.hidden = family !== '' && video.dataset.family !== family; });
     });
+    document.querySelectorAll('.playlist-curtain-choice').forEach((checkbox) => checkbox.addEventListener('change', () => {
+        const id = checkbox.dataset.curtainId;
+        if (checkbox.checked && !selectedCurtains.includes(id)) selectedCurtains.push(id);
+        if (!checkbox.checked) selectedCurtains.splice(selectedCurtains.indexOf(id), 1);
+        syncCurtains();
+    }));
     document.querySelector('#open-playlist-dialog')?.addEventListener('click', () => {
         if (!selected.length) { window.alert('Selecciona al menos un video para la parrilla.'); return; }
         dialog.showModal();

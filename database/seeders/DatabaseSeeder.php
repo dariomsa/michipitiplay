@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
             'play.access' => 'Acceso a Michipiti Play',
             'play.manage' => 'Gestionar catálogo audiovisual',
             'play.review' => 'Revisar fichas Web y Live',
-            'play.schedule' => 'Gestionar parrilla DEMO',
+            'play.schedule' => 'Gestionar parrilla Live',
             'play.control' => 'Consultar control y auditoría',
         ];
         $permissionModels = collect($permissions)->mapWithKeys(fn ($label, $name) => [$name => Permission::firstOrCreate(['name' => $name], ['label' => $label])]);

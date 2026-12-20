@@ -11,7 +11,7 @@
 <aside class="sidebar" aria-label="Menú del administrador">
     <a class="brand" href="{{ route('biblioteca') }}"><span class="brand-mark">▶</span><span class="brand-text"><strong>Michipiti Play</strong><small>Laboratorio de EL COMERCIO</small></span></a>
     <nav aria-label="Secciones">
-        @foreach([['inicio','Inicio','⌂'],['biblioteca','Biblioteca','▤'],['ingesta','Ingesta','＋'],['revision','Revisión','✓'],['parrilla','Parrilla','▦'],['control','Control','◎']] as [$route,$label,$icon])
+        @foreach([['inicio','Inicio','⌂'],['biblioteca','Biblioteca','▤'],['ingesta','Ingesta','＋'],['revision','Revisión','✓'],['parrilla','Parrilla','▦'],['cortinillas','Cortinillas','▥'],['control','Control','◎']] as [$route,$label,$icon])
             <a href="{{ route($route) }}" @class(['active' => request()->routeIs($route)])><span class="nav-icon">{{ $icon }}</span>{{ $label }}</a>
         @endforeach
     </nav>

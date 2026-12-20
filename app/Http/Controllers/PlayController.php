@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Cortinilla;
 use App\Models\EditorialFamily;
 use App\Models\LiveRun;
 use App\Models\Promo;
@@ -135,13 +136,31 @@ class PlayController extends Controller
         return back()->with('success', 'Archivo sincronizado correctamente.');
     }
 
-    public function schedule(): View { return view('play.parrilla', ['slots' => ScheduleSlot::with(['video', 'liveRun'])->where('mode', 'live')->orderBy('starts_at')->get(), 'videos' => Video::with('reviews')->whereHas('reviews', fn ($query) => $query->where('mode', 'live')->where('decision', 'demo'))->get(), 'families' => EditorialFamily::where('active', true)->orderBy('sort_order')->pluck('name'), 'promos' => Promo::latest()->get(), 'liveRun' => LiveRun::latest('id')->first()]); }
+    public function schedule(): View
+    {
+        $runs = LiveRun::with(['slots.video', 'items.video', 'items.cortinilla'])
+            ->whereHas('slots', fn ($query) => $query->where('mode', 'live'))
+            ->orderByDesc('scheduled_start_at')
+            ->get();
+
+        return view('play.parrilla', [
+            'runs' => $runs,
+            'slots' => $runs->flatMap->slots,
+            'videos' => Video::with('reviews')->whereHas('reviews', fn ($query) => $query->where('mode', 'live')->where('decision', 'demo'))->get(),
+            'cortinillas' => Cortinilla::where('active', true)->where('approved_live', true)->orderBy('name')->get(),
+            'families' => EditorialFamily::where('active', true)->orderBy('sort_order')->pluck('name'),
+            'promos' => Promo::latest()->get(),
+            'liveRun' => $runs->first(),
+        ]);
+    }
 
     public function addSlot(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'video_ids' => ['required', 'array', 'min:1'],
             'video_ids.*' => ['integer', 'distinct', 'exists:videos,id'],
+            'cortinilla_ids' => ['nullable', 'array'],
+            'cortinilla_ids.*' => ['integer', 'distinct', 'exists:cortinillas,id'],
             'starts_at' => ['required', 'date'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:10080'],
             'title' => ['required', 'string', 'max:255'],
@@ -149,6 +168,9 @@ class PlayController extends Controller
         ]);
 
         $videos = Video::with('reviews')->whereIn('id', $data['video_ids'])->get()->keyBy('id');
+        $cortinillaIds = array_values($data['cortinilla_ids'] ?? []);
+        $cortinillas = Cortinilla::whereIn('id', $cortinillaIds)->where('active', true)->where('approved_live', true)->get()->keyBy('id');
+        if (count($cortinillaIds) !== $cortinillas->count()) return back()->withErrors(['cortinilla_ids' => 'Todas las cortinillas deben estar activas y aprobadas para Live.'])->withInput();
         // datetime-local no incluye zona horaria; el formulario de la
         // parrilla siempre representa la hora local configurada para la app.
         $start = Carbon::parse($data['starts_at'], config('app.timezone', 'America/Guayaquil'));
@@ -161,13 +183,17 @@ class PlayController extends Controller
             $durations[$videoId] = $video->durationSeconds();
         }
         $cursor = $start->copy();
-        $run = LiveRun::create(['status' => 'prepared', 'title' => $data['title'], 'description' => $data['description'], 'scheduled_start_at' => $start, 'duration_minutes' => $data['duration_minutes'], 'items_count' => count($data['video_ids']), 'created_by' => $request->user()->id, 'prepared_at' => now()]);
+        $run = LiveRun::create(['status' => 'prepared', 'title' => $data['title'], 'description' => $data['description'], 'scheduled_start_at' => $start, 'duration_minutes' => $data['duration_minutes'], 'duration_seconds' => (int) $data['duration_minutes'] * 60, 'items_count' => count($data['video_ids']), 'created_by' => $request->user()->id, 'prepared_at' => now()]);
 
         foreach ($data['video_ids'] as $videoId) {
             $video = $videos->get($videoId);
             $seconds = $durations[$videoId];
             ScheduleSlot::create(['slot_key' => (string) Str::uuid(), 'live_run_id' => $run->id, 'video_id' => $video->id, 'mode' => 'live', 'starts_at' => $cursor, 'seconds' => $seconds, 'estimated' => false, 'created_by' => $request->user()->id]);
             $cursor->addSeconds($seconds);
+        }
+
+        foreach ($cortinillaIds as $position => $cortinillaId) {
+            $run->cortinillas()->attach($cortinillaId, ['position' => $position]);
         }
 
         $this->log('Parrilla Live creada', $run->title . ' · ' . $run->items_count . ' videos', $run);

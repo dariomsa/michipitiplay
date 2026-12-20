@@ -17,10 +17,12 @@ class RunLiveFfmpeg extends Command
         $run = LiveRun::findOrFail((int) $this->argument('run'));
         $hasRunSlots = ScheduleSlot::where('live_run_id', $run->id)->exists();
         $slots = ScheduleSlot::with('video')->where('mode', 'live')->when($hasRunSlots, fn ($query) => $query->where('live_run_id', $run->id), fn ($query) => $query->whereNull('live_run_id'))->orderBy('starts_at')->get();
+        $cortinillas = $run->cortinillas()->where('active', true)->where('approved_live', true)->get();
+        $items = $run->items()->with(['video', 'cortinilla'])->get();
         if (! $run->broadcast_id || ! $run->stream_id) return $this->abortLive('La ejecución no tiene broadcast y stream asociados.');
         try {
             $run->update(['status' => 'checking']);
-            $exitCode = $ffmpeg->runForeground($run, $slots);
+            $exitCode = $ffmpeg->runForeground($run, $slots, $cortinillas, $items);
             $run->refresh();
             if (in_array($run->status, ['paused', 'finalized'], true)) return self::SUCCESS;
             $run->update(['status' => $exitCode === 0 ? 'stopped' : 'error', 'error' => $exitCode === 0 ? null : 'FFmpeg terminó con código ' . $exitCode . '.']);

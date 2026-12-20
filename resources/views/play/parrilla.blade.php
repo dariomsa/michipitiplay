@@ -40,25 +40,58 @@
                 <input type="hidden" name="title" id="playlist-title-value">
                 <input type="hidden" name="description" id="playlist-description-value">
             </section>
+            <section class="panel panel-body stack">
+                <div class="panel-head" style="padding:0"><h2>Agregar cortinillas</h2><span class="hint">Se insertará una después de cada video, en orden</span></div>
+                <div id="playlist-curtain-list" class="stack">
+                    @forelse($cortinillas as $cortinilla)
+                        <label class="panel panel-body playlist-curtain"><span class="actions"><input class="playlist-curtain-choice" type="checkbox" data-curtain-id="{{ $cortinilla->id }}"><strong>{{ $cortinilla->name }}</strong></span><small class="muted">{{ $cortinilla->family ?: 'Sin familia' }} · {{ $cortinilla->durationLabel() }}</small></label>
+                    @empty
+                        <p class="empty">No hay cortinillas activas aprobadas para Live.</p>
+                    @endforelse
+                </div>
+                <div id="selected-curtain-ids"></div>
+            </section>
             <div class="actions"><button class="btn primary" type="button" id="open-playlist-dialog">Agregar parrilla</button></div>
         </form>
     </section>
 
     <section class="panel">
-        <div class="panel-head"><h2>Programación</h2><span class="hint">{{ $slots->count() }} espacios</span></div>
-        <div class="table-wrap"><table class="schedule-table"><thead><tr><th>Inicio → fin</th><th>Video</th><th>Modalidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-        @php($shownRuns = [])
-        @forelse($slots as $slot)
-            @php($rowRun = $slot->liveRun ?: $liveRun)
-            @php($showActions = $rowRun && ! isset($shownRuns[$rowRun->id]))
-            @if($rowRun) @php($shownRuns[$rowRun->id] = true) @endif
-            @php($active = $rowRun && in_array($rowRun->status, ['checking', 'streaming'], true))
-            @php($paused = $rowRun?->status === 'paused')
-            @php($finished = $rowRun && in_array($rowRun->status, ['finalized', 'stopped'], true))
-            <tr><td>{{ $slot->starts_at->format('d/m/Y H:i') }} → {{ $slot->endsAt() }}</td><td>{{ $slot->video->title() }}</td><td>LIVE</td><td><span class="pill {{ $finished ? 'reviewed' : ($paused ? '' : 'demo') }}">{{ $finished ? 'Finalizada' : ($paused ? 'Pausada' : ($active ? 'En vivo' : 'Programada')) }}</span></td><td>@if($showActions)<div class="actions"><form method="POST" action="{{ route('control.live.start-private') }}">@csrf<input type="hidden" name="run_id" value="{{ $rowRun->id }}"><button class="btn small" type="submit" title="Iniciar o reanudar" @disabled($active || $finished)>▶️</button></form><form method="POST" action="{{ route('control.live.pause') }}">@csrf<input type="hidden" name="run_id" value="{{ $rowRun->id }}"><button class="btn small" type="submit" title="Pausar señal" @disabled(! $active)>⏸️</button></form><form method="POST" action="{{ route('control.live.finalize') }}">@csrf<input type="hidden" name="run_id" value="{{ $rowRun->id }}"><button class="btn small" type="submit" title="Finalizar emisión" @disabled(! $active && ! $paused)>⏹️</button></form></div>@endif</td></tr>
-        @empty<tr><td colspan="5" class="empty">Sin espacios de prueba.</td></tr>
+        <div class="panel-head"><h2>Programación</h2><span class="hint">{{ $slots->count() }} videos · {{ $runs->count() }} parrillas</span></div>
+        <div>
+        @forelse($runs as $run)
+            @php($active = in_array($run->status, ['checking', 'streaming'], true))
+            @php($paused = $run->status === 'paused')
+            @php($finished = in_array($run->status, ['finalized', 'stopped'], true))
+            @php($statusLabel = $finished ? 'Finalizada' : ($paused ? 'Pausada' : ($active ? 'En vivo' : 'Programada')))
+            <details class="schedule-run">
+                <summary>
+                    <span class="schedule-run-title">
+                        <strong>{{ $run->title ?: 'Parrilla sin título' }}</strong>
+                        <small>{{ optional($run->scheduled_start_at)->format('d/m/Y H:i') ?: 'Sin fecha' }} · {{ $run->slots->count() }} {{ $run->slots->count() === 1 ? 'video' : 'videos' }}</small>
+                    </span>
+                    <span class="schedule-run-meta"><span class="pill {{ $finished ? 'reviewed' : ($paused ? '' : 'demo') }}">{{ $statusLabel }}</span><span class="muted">LIVE</span></span>
+                </summary>
+                <div class="schedule-run-body">
+                    <div class="schedule-run-actions">
+                        <div class="actions">
+                            <form method="POST" action="{{ route('control.live.start-private') }}">@csrf<input type="hidden" name="run_id" value="{{ $run->id }}"><button class="btn small" type="submit" title="Iniciar o reanudar" @disabled($active || $finished)>▶️</button></form>
+                            <form method="POST" action="{{ route('control.live.pause') }}">@csrf<input type="hidden" name="run_id" value="{{ $run->id }}"><button class="btn small" type="submit" title="Pausar señal" @disabled(! $active)>⏸️</button></form>
+                            <form method="POST" action="{{ route('control.live.finalize') }}">@csrf<input type="hidden" name="run_id" value="{{ $run->id }}"><button class="btn small" type="submit" title="Finalizar emisión" @disabled(! $active && ! $paused)>⏹️</button></form>
+                        </div>
+                    </div>
+                    <div class="table-wrap"><table class="schedule-table"><thead><tr><th>Inicio → fin</th><th>Video</th><th>Modalidad</th><th>Estado</th></tr></thead><tbody>
+                    @forelse($run->slots as $slot)
+                        <tr><td>{{ $slot->starts_at->format('d/m/Y H:i') }} → {{ $slot->endsAt() }}</td><td>{{ $slot->video->title() }}</td><td>LIVE</td><td><span class="pill {{ $finished ? 'reviewed' : ($paused ? '' : 'demo') }}">{{ $statusLabel }}</span></td></tr>
+                    @empty
+                        <tr><td colspan="4" class="empty">Esta parrilla no tiene videos asociados.</td></tr>
+                    @endforelse
+                    </tbody></table></div>
+                </div>
+            </details>
+        @empty
+            <p class="empty">Sin parrillas programadas.</p>
         @endforelse
-        </tbody></table></div>
+        </div>
     </section>
 </div>
 
